@@ -519,10 +519,14 @@
       background: linear-gradient(135deg, #F5D6FF 0%, #FFBC54 100%);
   @media (min-width: 768px){.md\:flex{display:flex}}</style>
 <style>
-  .dock-edit-btn,
-  .dock-export-btn,
-  .dock-import-btn,
-  .dock-reset-btn {
+  button[onclick*="Edit"],
+  button[onclick*="Export"],
+  button[onclick*="Import"],
+  button[onclick*="Reset"],
+  #editTextBtn,
+  #exportJsonBtn,
+  #importJsonBtn,
+  #resetPlannerBtn {
     display: none !important;
   }
 </style>
