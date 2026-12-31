@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planner Anual — Exercitando o Cérebro em 12 Meses</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK (para login por e-mail e sincronização opcional na nuvem) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+  <!-- Google Fonts: Playfair Display (títulos editoriais recortados), DM Sans (leitura limpa), Caveat (notas manuscritas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&amp;display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --olive-gold: #C2B500;
+      --lilac-soft: #F5D6FF;
+      --periwinkle: #AEB7FF;
+      --warm-amber: #FFBC54;
+      --cream-paper: #FBFDF7;
+      --deep-olive: #352900;
+      --editorial-red: #D9383A;
+      --ruled-line: rgba(53, 41, 0, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--lilac-soft);
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(174, 183, 255, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(255, 188, 84, 0.35) 0%, transparent 48%),
+        radial-gradient(rgba(53, 41, 0, 0.05) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--deep-olive);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem 5.75rem 1rem;
+    }
+
+    /* Papel creme pautado estilo journaling (Imagem 3) */
+    .journal-paper {
+      background-color: var(--cream-paper);
+      background-image:
+        linear-gradient(to bottom, transparent 27px, var(--ruled-line) 28px),
+        radial-gradient(rgba(53, 41, 0, 0.025) 1px, transparent 0);
+      background-size: 100% 28px, 18px 18px;
+      background-position: 0 12px, 0 0;
+    }
+
+    /* Container principal do caderno aberto */
+    .notebook-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1180px;
+      margin: 1rem auto;
+      transition: transform 0.3s ease;
+    }
+
+    /* Capa de tecido lilás/oliva atrás das folhas (Imagem 3) */
+    .notebook-cover-backing {
+      position: absolute;
+      inset: -7px -6px -9px -6px;
+      background: linear-gradient(135deg, #E8B9F8 0%, #D9A7EC 50%, #C7B8EA 100%);
+      border: 2.5px solid var(--deep-olive);
+      border-radius: 26px;
+      box-shadow:
+        0 24px 50px rgba(53, 41, 0, 0.22),
+        0 8px 16px rgba(53, 41, 0, 0.14);
+      z-index: 1;
+    }
+
+    /* Folhas empilhadas */
+    .notebook-spread {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-radius: 20px;
+      border: 2px solid var(--deep-olive);
+      overflow: visible;
+      box-shadow:
+        0 3px 0 #EFECE0,
+        0 6px 0 #E2DEC9,
+        0 9px 16px rgba(53, 41, 0, 0.18);
+    }
+
+    /* Página Esquerda e Direita */
+    .page-left {
+      border-radius: 18px 4px 4px 18px;
+      position: relative;
+      padding: 1.65rem 2.15rem 2rem 2.3rem;
+      min-height: 710px;
+      box-shadow: inset -20px 0 30px -16px rgba(53, 41, 0, 0.14);
+      border-right: 1px solid rgba(53, 41, 0, 0.14);
+    }
+
+    .page-right {
+      border-radius: 4px 18px 18px 4px;
+      position: relative;
+      padding: 1.65rem 2.3rem 2rem 2.15rem;
+      min-height: 710px;
+      box-shadow: inset 20px 0 30px -16px rgba(53, 41, 0, 0.12);
+    }
+
+    /* Lombada central com costura delicada */
+    .center-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 30px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(53, 41, 0, 0) 0%,
+        rgba(53, 41, 0, 0.06) 35%,
+        rgba(53, 41, 0, 0.16) 50%,
+        rgba(53, 41, 0, 0.06) 65%,
+        rgba(53, 41, 0, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .center-crease::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      bottom: 16px;
+      left: 50%;
+      width: 1px;
+      border-left: 1.5px dashed rgba(53, 41, 0, 0.28);
+    }
+
+    /* Animação suave de virada de página */
+    .page-content-anim {
+      animation: pageTurnIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageTurnIn {
+      0% {
+        opacity: 0;
+        transform: translateY(5px) scale(0.994);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* =========================================================================
+       TÍTULOS EM RECORTE DE REVISTA / PAPEL ORGÂNICO (Imagem 2)
+       ========================================================================= */
+    .magazine-cutout {
+      position: relative;
+      display: inline-block;
+      background-color: #F4F2E8;
+      color: var(--deep-olive);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.38rem;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      padding: 0.42rem 0.95rem;
+      margin-bottom: 0.7rem;
+      border: 1.5px solid rgba(53, 41, 0, 0.22);
+      /* Recorte orgânico de tesoura inspirado na Imagem 2 */
+      clip-path: polygon(
+        1% 8%, 14% 2%, 32% 5%, 52% 1%, 74% 4%, 92% 1%, 99% 11%,
+        98% 45%, 100% 78%, 97% 95%, 80% 99%, 56% 95%, 34% 99%, 12% 96%, 2% 91%, 0% 52%
+      );
+      filter: drop-shadow(2px 3px 0px rgba(53, 41, 0, 0.16));
+      transform: rotate(-0.6deg);
+    }
+
+    .magazine-cutout em {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--editorial-red);
+    }
+
+    .magazine-cutout.alt-tilt {
+      transform: rotate(0.7deg);
+      background-color: #FBFDF7;
+    }
+
+    .magazine-cutout.sm-cutout {
+      font-size: 1.12rem;
+      padding: 0.32rem 0.8rem;
+    }
+
+    /* =========================================================================
+       CARTÃO DE NOTA COM BORDA ONDULADA (SCALLOPED BORDER - Imagem 4)
+       ========================================================================= */
+    .scalloped-card {
+      position: relative;
+      background-color: #FBF6EE;
+      background-image: linear-gradient(to bottom, transparent 21px, rgba(53, 41, 0, 0.08) 22px);
+      background-size: 100% 22px;
+      border: 4px solid var(--lilac-soft);
+      outline: 2px solid var(--deep-olive);
+      border-radius: 18px;
+      padding: 0.95rem 1.05rem;
+      box-shadow: 3px 4px 0px rgba(53, 41, 0, 0.14);
+    }
+
+    .scalloped-card.periwinkle-frame {
+      border-color: var(--periwinkle);
+    }
+
+    .scalloped-card.amber-frame {
+      border-color: var(--warm-amber);
+    }
+
+    /* Efeito visual de borda ondulada decorativa superior/inferior */
+    .scallop-lace-top {
+      height: 8px;
+      width: 100%;
+      background-image: radial-gradient(circle at 8px 8px, transparent 5px, var(--lilac-soft) 5.5px);
+      background-size: 16px 8px;
+      margin-bottom: -2px;
+    }
+
+    /* =========================================================================
+       TICKET / BILHETE VINTAGE DE DESAFIO (Imagem 3)
+       ========================================================================= */
+    .vintage-ticket {
+      position: relative;
+      background: linear-gradient(180deg, #F5D6FF 0%, #EFC5FD 100%);
+      border: 2px solid var(--deep-olive);
+      border-radius: 12px;
+      padding: 0.75rem 0.95rem;
+      box-shadow: 3px 3px 0px var(--deep-olive);
+      overflow: hidden;
+    }
+
+    .vintage-ticket.amber-ticket {
+      background: linear-gradient(180deg, #FFCC78 0%, #FFBC54 100%);
+    }
+
+    .vintage-ticket.olive-ticket {
+      background: linear-gradient(180deg, #D5C814 0%, #C2B500 100%);
+    }
+
+    .vintage-ticket::before,
+    .vintage-ticket::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      background-color: var(--cream-paper);
+      border: 2px solid var(--deep-olive);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+
+    .vintage-ticket::before {
+      left: -9px;
+    }
+
+    .vintage-ticket::after {
+      right: -9px;
+    }
+
+    .ticket-barcode {
+      height: 14px;
+      width: 100%;
+      opacity: 0.65;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #352900 0px, #352900 2px,
+        transparent 2px, transparent 4px,
+        #352900 4px, #352900 5px,
+        transparent 5px, transparent 8px,
+        #352900 8px, #352900 11px,
+        transparent 11px, transparent 13px
+      );
+    }
+
+    /* =========================================================================
+       SELO POSTAL SERRILHADO (POSTAGE STAMP - Imagem 3)
+       ========================================================================= */
+    .postage-stamp {
+      position: relative;
+      background-color: var(--cream-paper);
+      padding: 6px;
+      border: 1.5px dashed rgba(53, 41, 0, 0.45);
+      box-shadow: 2px 3px 0px rgba(53, 41, 0, 0.2);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+
+    .postage-stamp:hover {
+      transform: translateY(-3px) rotate(0deg) scale(1.04) !important;
+      box-shadow: 4px 6px 0px rgba(53, 41, 0, 0.28);
+      z-index: 20;
+    }
+
+    /* =========================================================================
+       ADESIVOS HAND-DRAWN COM CONTORNO BRANCO (Imagem 5 - Originais)
+       ========================================================================= */
+    .hand-sticker {
+      filter:
+        drop-shadow(0px 0px 1.5px #FBFDF7)
+        drop-shadow(0px 0px 1.5px #FBFDF7)
+        drop-shadow(2px 3px 3px rgba(53, 41, 0, 0.26));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+
+    .hand-sticker:hover {
+      transform: scale(1.12) rotate(4deg);
+    }
+
+    /* Fita Washi Tape decorativa */
+    .washi-tape {
+      display: inline-block;
+      height: 16px;
+      width: 58px;
+      background-color: rgba(194, 181, 0, 0.55);
+      border-left: 1px dashed rgba(53, 41, 0, 0.35);
+      border-right: 1px dashed rgba(53, 41, 0, 0.35);
+      transform: rotate(-3deg);
+    }
+
+    /* =========================================================================
+       ABAS LATERAIS DO FICHÁRIO NA NOVA PALETA
+       ========================================================================= */
+    .left-bookmark-tab {
+      position: absolute;
+      left: -34px;
+      top: 48px;
+      width: 38px;
+      height: 112px;
+      background-color: var(--olive-gold);
+      border: 2px solid var(--deep-olive);
+      border-right: none;
+      border-radius: 14px 0 0 14px;
+      box-shadow: -3px 4px 0px rgba(53, 41, 0, 0.2);
+      z-index: 2;
+      cursor: pointer;
+      transition: left 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .left-bookmark-tab:hover {
+      left: -40px;
+    }
+
+    .right-tabs-container {
+      position: absolute;
+      right: -50px;
+      top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 3;
+    }
+
+    .binder-tab {
+      width: 54px;
+      min-height: 116px;
+      padding: 10px 4px;
+      border-radius: 0 14px 14px 0;
+      border: 2px solid var(--deep-olive);
+      border-left: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--deep-olive);
+      box-shadow: 3px 4px 0px rgba(53, 41, 0, 0.22);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      position: relative;
+      left: -3px;
+    }
+
+    .binder-tab:hover {
+      transform: translateX(6px);
+    }
+
+    .binder-tab.active {
+      transform: translateX(12px);
+      z-index: 10;
+      box-shadow: 5px 5px 0px var(--deep-olive);
+    }
+
+    /* Cores oficiais da Imagem 1 para as 4 abas */
+    .tab-inicio { background-color: #F5D6FF; }
+    .tab-semestre1 { background-color: #C2B500; }
+    .tab-semestre2 { background-color: #AEB7FF; }
+    .tab-conquistas { background-color: #FFBC54; }
+
+    /* Clipes Metálicos / Dourado Escuro nas bordas */
+    .binder-clip-left {
+      position: absolute;
+      left: -34px;
+      top: 47%;
+      width: 52px;
+      height: 66px;
+      z-index: 30;
+      pointer-events: none;
+      filter: drop-shadow(2px 5px 4px rgba(53, 41, 0, 0.3));
+    }
+
+    .binder-clip-right {
+      position: absolute;
+      right: -34px;
+      bottom: 18%;
+      width: 52px;
+      height: 66px;
+      z-index: 30;
+      pointer-events: none;
+      transform: scaleX(-1);
+      filter: drop-shadow(-2px 5px 4px rgba(53, 41, 0, 0.3));
+    }
+
+    /* Inputs e Textareas no estilo do caderno */
+    .notebook-input {
+      background: rgba(251, 253, 247, 0.92);
+      border: 1.5px solid rgba(53, 41, 0, 0.32);
+      border-radius: 10px;
+      padding: 0.48rem 0.72rem;
+      font-size: 0.8rem;
+      color: var(--deep-olive);
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .notebook-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--deep-olive);
+      box-shadow: 2px 2px 0px var(--olive-gold);
+    }
+
+    .lined-textarea {
+      background-color: #FBFDF7;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 25px,
+        rgba(53, 41, 0, 0.16) 26px
+      );
+      line-height: 26px;
+      padding: 4px 12px;
+      border: 1.5px solid var(--deep-olive);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      color: var(--deep-olive);
+      width: 100%;
+      resize: vertical;
+      box-shadow: 2px 3px 0px rgba(53, 41, 0, 0.12);
+    }
+
+    .lined-textarea:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      box-shadow: 3px 4px 0px var(--periwinkle);
+    }
+
+    /* Checkbox customizado */
+    .week-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--deep-olive);
+      background-color: var(--cream-paper);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .week-checkbox:checked {
+      background-color: var(--olive-gold);
+      border-color: var(--deep-olive);
+    }
+
+    .week-checkbox:checked::after {
+      content: "✓";
+      color: var(--deep-olive);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    /* Selo de Conquista na Aba 4 */
+    .achievement-stamp {
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .achievement-stamp.completed {
+      background: linear-gradient(135deg, #F5D6FF 0%, #FFBC54 100%);
+  @media (min-width: 768px){.md\:flex{display:flex}}</style></head>
+<body>
+
+  <!-- Tela de Bloqueio: Acesso Somente com Login -->
+  <div id="authGateOverlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#F5D6FF]/95 backdrop-blur-md">
+    <div class="bg-[#FBFDF7] border-2 border-[#352900] rounded-2xl max-w-md w-full p-6 shadow-[6px_6px_0px_#352900]">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#C2B500] border border-[#352900] text-[#352900]">
+          Acesso Exclusivo
+        </span>
+        <span class="font-['Playfair_Display'] italic font-bold text-xs text-[#D9383A]">12 Meses Offline</span>
+      </div>
+
+      <h2 class="magazine-cutout block mb-2">Planner <em>Analógico</em></h2>
+      <p class="text-xs text-[#352900]/80 leading-relaxed mb-4">
+        Entre com seu e-mail e senha para abrir seu caderno pessoal. Suas anotações e progresso ficam salvos apenas na sua conta.
+      </p>
+
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-[11px] font-bold text-[#352900] mb-1">Seu e-mail</label>
+          <input type="email" id="gateEmailInput" class="notebook-input" placeholder="voce@exemplo.com">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#352900] mb-1">Senha (mín. 6 caracteres)</label>
+          <input type="password" id="gatePasswordInput" class="notebook-input" placeholder="••••••••" onkeydown="if(event.key==='Enter') gateSignIn()">
+        </div>
+      </div>
+
+      <div id="gateFeedbackMsg" class="hidden text-xs font-semibold p-2.5 rounded-xl mb-3 border border-[#352900] bg-[#FFBC54]/40 text-[#352900]"></div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="gateSignIn()" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#C2B500] text-[#352900] border-2 border-[#352900] shadow-[2px_2px_0px_#352900] hover:brightness-95 cursor-pointer">
+          Entrar no Planner
+        </button>
+        <button type="button" onclick="gateSignUp()" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#AEB7FF] text-[#352900] border-2 border-[#352900] shadow-[2px_2px_0px_#352900] hover:brightness-95 cursor-pointer">
+          Criar Conta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Flutuante de Controle no Canto Inferior Direito -->
+  <div class="fixed bottom-4 right-4 z-50 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 bg-[#FBFDF7]/95 backdrop-blur-md px-3 py-2 rounded-2xl sm:rounded-full shadow-xl border-2 border-[#352900]">
+    <!-- Indicador de Status de Salvamento / Sincronização -->
+    <div id="syncStatusPill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FBFDF7] border border-[#352900]/40 text-[11px] font-bold text-[#352900]">
+      <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-[#C2B500]"></span>
+      <span id="syncStatusText">Salvo neste aparelho</span>
+    </div>
+
+    <!-- Progresso Global -->
+    <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5D6FF] border border-[#352900] text-xs font-bold text-[#352900]">
+      <svg class="w-3.5 h-3.5 text-[#C2B500]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.8 8.2L22 6.5L17.5 12L22 17.5L14.8 15.8L12 23L9.2 15.8L2 17.5L6.5 12L2 6.5L9.2 8.2L12 1Z"></path></svg>
+      <span id="globalProgressBadge">0/12 meses</span>
+    </div>
+
+    <!-- Botão Conta / Nuvem (Supabase) -->
+    <button id="cloudAccountBtn" onclick="openCloudModal()" title="Sincronizar planner por e-mail na nuvem (Supabase)" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-[#F5D6FF] text-[#352900] border border-[#352900] hover:brightness-95 transition cursor-pointer">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"></path></svg>
+      <span id="cloudBtnLabel">Conta / Nuvem</span>
+    </button>
+
+    <!-- Botão Modo de Edição -->
+    <button id="toggleEditBtn" onclick="toggleEditMode()" title="Ativar ou concluir edição dos textos do planner" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full text-[#352900] border border-[#352900] hover:brightness-105 transition cursor-pointer bg-[#AEB7FF]">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"></path></svg>
+      <span id="editBtnLabel">Editar Textos</span>
+    </button>
+
+    <!-- Botões Backup JSON (Exportar / Importar) -->
+    <button onclick="exportBackupJson()" title="Exportar backup das suas anotações em JSON" class="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-full bg-[#FBFDF7] text-[#352900] border border-[#352900] hover:bg-[#F5D6FF] transition cursor-pointer">
+      <span>Exportar JSON</span>
+    </button>
+
+    <label title="Restaurar backup de um arquivo JSON" class="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-full bg-[#FBFDF7] text-[#352900] border border-[#352900] hover:bg-[#F5D6FF] transition cursor-pointer">
+      <span>Importar JSON</span>
+      <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)">
+    </label>
+
+    <!-- Botão Exportar / Baixar Site -->
+    <button onclick="downloadStandalonePlanner()" title="Baixar arquivo HTML independente com todas as suas alterações salvas" class="flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#FFBC54] text-[#352900] border border-[#352900] hover:brightness-105 transition cursor-pointer">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path></svg>
+      <span>Baixar Site</span>
+    </button>
+
+    <!-- Botão Resetar Progresso -->
+    <button onclick="requestResetProgress()" title="Limpar respostas, textos editados e checkboxes" class="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-[#FBFDF7] text-[#352900] border border-[#352900] hover:bg-[#D9383A] hover:text-white transition cursor-pointer">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
+      <span>Resetar</span>
+    </button>
+  </div>
+
+  <!-- Modal Conta & Sincronização na Nuvem (Supabase) -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#352900]/50 backdrop-blur-xs p-4">
+    <div class="bg-[#FBFDF7] border-2 border-[#352900] rounded-2xl max-w-md w-full p-5 shadow-[4px_4px_0px_#352900] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-['Playfair_Display'] text-lg font-bold text-[#352900]">Conta &amp; <em>Nuvem</em> (Supabase)</h3>
+        <button onclick="closeCloudModal()" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#F5D6FF] border border-[#352900] text-[#352900] cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#352900]/80 leading-relaxed mb-3">
+        Entre com seu e-mail para sincronizar seu planner individual entre celular e computador sem risco de perder ou expor suas anotações.
+      </p>
+
+      <!-- Estado Logado -->
+      <div id="cloudLoggedInBox" class="hidden space-y-3 mb-3 p-3 rounded-xl bg-[#C2B500]/25 border-2 border-[#352900]">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#352900]/70">Conectada como</span>
+            <span id="cloudUserEmail" class="text-xs font-bold text-[#352900]"></span>
+          </div>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#C2B500] border border-[#352900] text-[#352900]">Ativo</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="syncWithSupabase(true)" class="flex-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FFBC54] text-[#352900] border border-[#352900] hover:brightness-95 cursor-pointer">
+            Sincronizar Agora
+          </button>
+          <button onclick="signOutSupabase()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FBFDF7] text-[#D9383A] border border-[#352900] hover:bg-[#D9383A] hover:text-white cursor-pointer">
+            Sair
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário de Login / Cadastro -->
+      <div id="cloudAuthFormBox" class="space-y-2.5 mb-3">
+        <div>
+          <label class="block text-[11px] font-bold text-[#352900] mb-0.5">Seu e-mail</label>
+          <input type="email" id="authEmailInput" class="notebook-input" placeholder="voce@exemplo.com">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#352900] mb-0.5">Senha (mín. 6 caracteres)</label>
+          <input type="password" id="authPasswordInput" class="notebook-input" placeholder="••••••••">
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="signInWithEmail()" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-[#C2B500] text-[#352900] border border-[#352900] hover:brightness-95 cursor-pointer">
+            Entrar
+          </button>
+          <button onclick="signUpWithEmail()" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-[#AEB7FF] text-[#352900] border border-[#352900] hover:brightness-95 cursor-pointer">
+            Criar Conta
+          </button>
+        </div>
+      </div>
+
+      <!-- Configuração do Projeto Supabase (URL e Anon Key) -->
+      <details id="supabaseConfigDetails" class="border-t border-[#352900]/20 pt-2.5">
+        <summary class="text-[11px] font-extrabold uppercase tracking-wider text-[#352900]/80 cursor-pointer select-none">
+          ⚙ Configurar Projeto Supabase (URL &amp; Chave Pública)
+        </summary>
+        <div class="space-y-2 mt-2">
+          <div>
+            <label class="block text-[10.5px] font-bold text-[#352900] mb-0.5">Project URL</label>
+            <input type="url" id="sbUrlInput" class="notebook-input" placeholder="https://seu-projeto.supabase.co">
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold text-[#352900] mb-0.5">Publishable / Anon Key</label>
+            <input type="text" id="sbKeyInput" class="notebook-input" placeholder="eyJhbGciOi...">
+          </div>
+          <button onclick="saveSupabaseConfig()" class="w-full px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FFBC54] text-[#352900] border border-[#352900] hover:brightness-95 cursor-pointer">
+            Salvar Configuração Supabase
+          </button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Modal Customizado de Confirmação de Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#352900]/50 backdrop-blur-xs p-4">
+    <div class="bg-[#FBFDF7] border-2 border-[#352900] rounded-2xl max-w-sm w-full p-5 shadow-[4px_4px_0px_#352900]">
+      <h3 class="font-['Playfair_Display'] text-lg font-bold text-[#352900] mb-1.5">Resetar todo o progresso?</h3>
+      <p class="text-xs text-[#352900]/80 leading-relaxed mb-4">
+        Isso vai apagar todas as semanas marcadas, suas reflexões mensais, o Termo de Compromisso e a Retrospectiva salvos neste navegador.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F5D6FF] text-[#352900] border border-[#352900] hover:brightness-95 cursor-pointer">
+          Cancelar
+        </button>
+        <button onclick="confirmResetProgress()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#D9383A] text-white border border-[#352900] hover:brightness-95 cursor-pointer">
+          Sim, limpar tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação Flutuante (Toast Message Box) -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 transform opacity-0 -translate-y-2">
+    <div class="bg-[#352900] text-[#FBFDF7] text-xs sm:text-sm font-semibold px-4 py-2 rounded-full shadow-xl border border-[#FFBC54] flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#C2B500]"></span>
+      <span id="toastText">Modo de Edição ativado! Clique em qualquer texto destacado para alterar.</span>
+    </div>
+  </div>
+
+  <!-- Container Principal do Caderno Aberto -->
+  <main class="notebook-wrapper">
+
+    <!-- Abas de Navegação do Fichário -->
+    <nav class="right-tabs-container" aria-label="Navegação do Planner">
+      <button class="binder-tab tab-inicio active" data-tab="inicio" onclick="switchTab('inicio')">
+        INÍCIO
+      </button>
+      <button class="binder-tab tab-semestre1" data-tab="semestre1" onclick="switchTab('semestre1')">
+        1º SEMESTRE
+      </button>
+      <button class="binder-tab tab-semestre2" data-tab="semestre2" onclick="switchTab('semestre2')">
+        2º SEMESTRE
+      </button>
+      <button class="binder-tab tab-conquistas" data-tab="conquistas" onclick="switchTab('conquistas')">
+        CONQUISTAS
+      </button>
+    </nav>
+
+    <!-- Capa traseira em lilás/lavanda com borda #352900 -->
+    <div class="notebook-cover-backing"></div>
+
+    <!-- Aba Marcador Oliva Esquerda (#C2B500) -->
+    <div class="left-bookmark-tab" onclick="switchTab('inicio')" title="Voltar para o Manifesto Offline">
+      <svg class="w-4 h-4 text-[#F5D6FF]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.8 8.2L22 6.5L17.5 12L22 17.5L14.8 15.8L12 23L9.2 15.8L2 17.5L6.5 12L2 6.5L9.2 8.2L12 1Z"></path></svg>
+    </div>
+
+    <!-- Clipe Metálico Esquerdo -->
+    <div class="binder-clip-left" aria-hidden="true">
+      <svg viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M28 38 C8 32, 4 22, 14 16 C22 12, 30 22, 34 35" stroke="#FFBC54" stroke-width="3.5" stroke-linecap="round"></path>
+        <path d="M28 62 C8 68, 4 78, 14 84 C22 88, 30 78, 34 65" stroke="#C2B500" stroke-width="3.5" stroke-linecap="round"></path>
+        <circle cx="14" cy="50" r="10" stroke="#FFBC54" stroke-width="3.5" fill="#FBFDF7"></circle>
+        <path d="M28 24 L66 28 L66 72 L28 76 Z" fill="#352900"></path>
+        <rect x="61" y="26" width="6" height="48" rx="2" fill="#C2B500"></rect>
+      </svg>
+    </div>
+
+    <!-- Clipe Metálico Direito -->
+    <div class="binder-clip-right" aria-hidden="true">
+      <svg viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M28 38 C8 32, 4 22, 14 16 C22 12, 30 22, 34 35" stroke="#FFBC54" stroke-width="3.5" stroke-linecap="round"></path>
+        <path d="M28 62 C8 68, 4 78, 14 84 C22 88, 30 78, 34 65" stroke="#C2B500" stroke-width="3.5" stroke-linecap="round"></path>
+        <circle cx="14" cy="50" r="10" stroke="#FFBC54" stroke-width="3.5" fill="#FBFDF7"></circle>
+        <path d="M28 24 L66 28 L66 72 L28 76 Z" fill="#352900"></path>
+        <rect x="61" y="26" width="6" height="48" rx="2" fill="#AEB7FF"></rect>
+      </svg>
+    </div>
+
+    <!-- Duas Páginas do Caderno Aberto -->
+    <div class="notebook-spread">
+      <!-- Vinco e costura central -->
+      <div class="center-crease"></div>
+
+      <!-- ========================================================= -->
+      <!-- PÁGINA ESQUERDA -->
+      <!-- ========================================================= -->
+      <section class="page-left journal-paper flex flex-col justify-between">
+        <div>
+          <!-- Cabeçalho Editorial da Página Esquerda -->
+          <header class="flex items-center justify-between text-[11px] font-bold text-[#352900]/75 pb-2 mb-4 border-b border-[#352900]/25">
+            <span class="tracking-wide uppercase">Planner Anual de Criatividade &amp; Bem-Estar Analógico</span>
+            <span class="text-[11px] tracking-wide uppercase text-[#D9383A] font-semibold">12 meses offline ✦</span>
+          </header>
+
+          <!-- ======================================================= -->
+          <!-- ABA 1: INÍCIO — ESQUERDA (Manifesto Offline + Guia) -->
+          <!-- ======================================================= -->
+          <div id="left-inicio" class="tab-panel page-content-anim">
+            <!-- Título Recorte de Revista + Sticker Original de Pincel/Aquarela -->
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <span class="washi-tape mb-1 block"></span>
+                <h1 class="magazine-cutout" data-editable="" data-field="inicio_titulo" contenteditable="true">A <em>Minha Vida</em> Offline</h1>
+              </div>
+              <!-- Sticker Original: Pincel & Paleta com contorno branco -->
+              <svg class="hand-sticker w-12 h-12 shrink-0 -rotate-6" viewBox="0 0 64 64" fill="none">
+                <path d="M12 50 C10 44, 16 38, 22 38 L46 14 C49 11, 53 15, 50 18 L26 42 C26 48, 20 54, 12 50 Z" fill="#FFBC54" stroke="#352900" stroke-width="2.5" stroke-linejoin="round"></path>
+                <path d="M12 50 C11 45, 15 41, 20 41 L23 44 C23 49, 18 52, 12 50 Z" fill="#D9383A" stroke="#352900" stroke-width="2"></path>
+                <path d="M36 24 L40 28" stroke="#352900" stroke-width="2.5"></path>
+                <path d="M48 36 L50.5 41 L56 39.5 L52.5 44 L56 48.5 L50.5 47 L48 52 L45.5 47 L40 48.5 L43.5 44 L40 39.5 L45.5 41 Z" fill="#C2B500" stroke="#352900" stroke-width="2" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+
+            <!-- Cartão com Borda Ondulada (Scalloped Frame - Imagem 4) -->
+            <div class="scalloped-card mb-4">
+              <!-- Sticker Estrelinha Xadrez + Flor Bordada no canto superior direito -->
+              <svg class="hand-sticker w-11 h-11 absolute -top-4 -right-3 rotate-12" viewBox="0 0 64 64" fill="none">
+                <path d="M32 6 L39 22 L56 24 L43 36 L47 53 L32 44 L17 53 L21 36 L8 24 L25 22 Z" fill="#FFBC54" stroke="#352900" stroke-width="2.5" stroke-linejoin="round"></path>
+                <circle cx="24" cy="24" r="6" fill="#AEB7FF" stroke="#352900" stroke-width="2"></circle>
+                <circle cx="24" cy="24" r="2" fill="#FBFDF7"></circle>
+              </svg>
+
+              <div class="space-y-2.5 text-xs sm:text-[12.5px] text-[#352900] leading-relaxed" data-editable="" data-field="inicio_manifesto" contenteditable="true">
+                <p>
+                  <strong>Bem-vinda(o) ao seu ano mais analógico, criativo e brilhante.</strong> A verdade é que a gente ama um feed bonito, mas o nosso cérebro também precisa de pausas reais. Quando passamos o dia todo deslizando o dedo na tela, nossa criatividade entra no modo automático.
+                </p>
+                <p>
+                  Nos próximos 12 meses, este planner é o seu convite oficial para <strong>sujar as mãos</strong> (de tinta, farinha ou argila), ler sem notificações pulando e redescobrir o prazer de criar coisas <em>só para você</em> — sem precisar postar (a menos que você queira muito, claro!).
+                </p>
+                <p class="font-bold text-[#D9383A]">
+                  Não precisa ser perfeito, não precisa ser profissional. Precisa ser leve, divertido e totalmente fora da tela. Vamos exercitar esse cérebro?
+                </p>
+              </div>
+            </div>
+
+            <!-- Título Recorte de Revista: Guia Como Usar -->
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="magazine-cutout alt-tilt sm-cutout" data-editable="" data-field="inicio_guia_titulo" contenteditable="true">Guia: <em>Como Usar</em> Este Planner</h2>
+              <!-- Sticker Original: Fita Washi & Tesoura -->
+              <svg class="hand-sticker w-10 h-10 shrink-0 rotate-6" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="20" fill="#AEB7FF" stroke="#352900" stroke-width="2.5"></circle>
+                <circle cx="32" cy="32" r="8" fill="#FBFDF7" stroke="#352900" stroke-width="2.5"></circle>
+                <path d="M46 20 L58 20 L54 26 L58 32 L46 32" fill="#AEB7FF" stroke="#352900" stroke-width="2.2" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+
+            <!-- Três Cartões Editoriais do Guia -->
+            <div class="space-y-2 text-xs text-[#352900] mt-1">
+              <div class="p-2.5 rounded-xl bg-[#F5D6FF]/85 border-2 border-[#352900] shadow-[2px_2px_0px_#352900]" data-editable="" data-field="inicio_guia_1" contenteditable="true">
+                <span class="font-extrabold">✦ A Regra de Ouro:</span>
+                <span> O objetivo não é zerar o celular, mas substituir pelo menos <strong>20 a 30 minutos diários</strong> (ou algumas horas no fim de semana) de tela por uma atividade manual.</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-[#AEB7FF]/55 border-2 border-[#352900] shadow-[2px_2px_0px_#352900]" data-editable="" data-field="inicio_guia_2" contenteditable="true">
+                <span class="font-extrabold">✦ O Modo "Creator" é Opcional:</span>
+                <span> Você pode registrar seus processos para criar conteúdo depois, mas combine consigo mesma: enquanto estiver fazendo o desafio, o celular fica em outro cômodo.</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-[#FFBC54]/60 border-2 border-[#352900] shadow-[2px_2px_0px_#352900]" data-editable="" data-field="inicio_guia_3" contenteditable="true">
+                <span class="font-extrabold">✦ Sem Culpa:</span>
+                <span> Pulou um mês? Comece no próximo ou faça fora de ordem. Esse ano é seu.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ======================================================= -->
+          <!-- ABA 2: 1º SEMESTRE — ESQUERDA (Janeiro a Junho) -->
+          <!-- ======================================================= -->
+          <div id="left-semestre1" class="tab-panel page-content-anim hidden">
+            <div class="flex flex-wrap items-center gap-1.5 mb-3.5" id="pills-semestre1">
+            <button type="button" onclick="selectMonth('semestre1', 'jan')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#F5D6FF] text-[#352900] hover:brightness-95">
+              <span>JAN</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre1', 'fev')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#AEB7FF] text-[#352900] hover:brightness-95">
+              <span>FEV</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre1', 'mar')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#FFBC54] text-[#352900] hover:brightness-95">
+              <span>MAR</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre1', 'abr')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#C2B500] text-[#352900] hover:brightness-95">
+              <span>ABR</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre1', 'mai')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#F5D6FF] text-[#352900] hover:brightness-95">
+              <span>MAI</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre1', 'jun')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#352900] text-[#FBFDF7] shadow-[2px_2px_0px_#C2B500]">
+              <span>JUN</span>
+              
+            </button>
+          </div>
+            <div id="monthLeftContent-semestre1">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-[#FFBC54] text-[#352900] border border-[#352900] px-2.5 py-0.5 rounded-full mb-1" data-editable="" data-field="jun_subtitle" contenteditable="true">
+                Receitas Saudáveis &amp; Confeitaria
+              </span>
+              <h2 class="magazine-cutout block" data-editable="" data-field="jun_cutoutTitle" contenteditable="true">Junho: <em>Alquimia</em> na Cozinha</h2>
+            </div>
+            <svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><path d="M14 38 C14 26, 50 26, 50 38 Z" fill="#FFBC54" stroke="#352900" stroke-width="2.5"></path><rect x="12" y="38" width="40" height="8" rx="4" fill="#F5D6FF" stroke="#352900" stroke-width="2.5"></rect><circle cx="32" cy="22" r="4" fill="#D9383A" stroke="#352900" stroke-width="2"></circle></svg>
+          </div>
+
+          <div class="scalloped-card mb-3 space-y-2 text-xs text-[#352900] leading-relaxed">
+            <div data-editable="" data-field="jun_whatIs" contenteditable="true">
+              <strong class="text-[#D9383A]">✦ O que é:</strong> Cozinhar algo novo do zero, prestando atenção aos cheiros, texturas e montagem do prato (estilo aesthetic).
+            </div>
+            <div data-editable="" data-field="jun_whyBrain" contenteditable="true">
+              <strong class="text-[#352900]">✦ Por que faz bem ao cérebro:</strong> É uma forma prática de mindfulness sensorial que envolve planejamento, tempo e recompensa deliciosa.
+            </div>
+          </div>
+
+          <div class="vintage-ticket  mb-3">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-widest text-[#352900] border-b border-[#352900]/30 pb-1 mb-1.5">
+              <span>GUIA RÁPIDO • JUNHO</span>
+              <span>MODO ANALÓGICO</span>
+            </div>
+            <p class="text-[11.5px] text-[#352900] leading-snug" data-editable="" data-field="jun_quickGuide" contenteditable="true">
+              Escolha uma receita que tenha no máximo 7 ingredientes para não se estressar. Organize tudo na bancada antes de ligar o fogão (mise en place).
+            </p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#FBFDF7] border-2 border-[#352900] shadow-[2px_2px_0px_#C2B500] text-xs text-[#352900]" data-editable="" data-field="jun_recommendation" contenteditable="true">
+            <span class="font-extrabold text-[#D9383A]">★ Indicação do Mês:</span> Escreva suas receitas favoritas em um caderninho próprio (uma tradição incrível e fora das telas!).
+          </div>
+        </div>
+          </div>
+
+          <!-- ======================================================= -->
+          <!-- ABA 3: 2º SEMESTRE — ESQUERDA (Julho a Dezembro) -->
+          <!-- ======================================================= -->
+          <div id="left-semestre2" class="tab-panel page-content-anim hidden">
+            <div class="flex flex-wrap items-center gap-1.5 mb-3.5" id="pills-semestre2">
+            <button type="button" onclick="selectMonth('semestre2', 'jul')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#AEB7FF] text-[#352900] hover:brightness-95">
+              <span>JUL</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre2', 'ago')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#F5D6FF] text-[#352900] hover:brightness-95">
+              <span>AGO</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre2', 'set')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#C2B500] text-[#352900] hover:brightness-95">
+              <span>SET</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre2', 'out')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#F5D6FF] text-[#352900] hover:brightness-95">
+              <span>OUT</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre2', 'nov')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#AEB7FF] text-[#352900] hover:brightness-95">
+              <span>NOV</span>
+              
+            </button>
+          
+            <button type="button" onclick="selectMonth('semestre2', 'dez')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 bg-[#352900] text-[#FBFDF7] shadow-[2px_2px_0px_#C2B500]">
+              <span>DEZ</span>
+              
+            </button>
+          </div>
+            <div id="monthLeftContent-semestre2">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-[#FFBC54] text-[#352900] border border-[#352900] px-2.5 py-0.5 rounded-full mb-1" data-editable="" data-field="dez_subtitle" contenteditable="true">
+                Jogos Analógicos &amp; Celebração
+              </span>
+              <h2 class="magazine-cutout block" data-editable="" data-field="dez_cutoutTitle" contenteditable="true">Dezembro: O Grande <em>Encontro</em></h2>
+            </div>
+            <svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><rect x="16" y="16" width="32" height="32" rx="6" fill="#FFBC54" stroke="#352900" stroke-width="2.5"></rect><circle cx="25" cy="25" r="2.8" fill="#352900"></circle><circle cx="39" cy="25" r="2.8" fill="#352900"></circle><circle cx="32" cy="32" r="2.8" fill="#D9383A"></circle><circle cx="25" cy="39" r="2.8" fill="#352900"></circle><circle cx="39" cy="39" r="2.8" fill="#352900"></circle></svg>
+          </div>
+
+          <div class="scalloped-card mb-3 space-y-2 text-xs text-[#352900] leading-relaxed">
+            <div data-editable="" data-field="dez_whatIs" contenteditable="true">
+              <strong class="text-[#D9383A]">✦ O que é:</strong> Fechar o ano trocando as telas por conexões reais ao redor de uma mesa: quebra-cabeças, jogos de tabuleiro, baralho ou caixas de conversa.
+            </div>
+            <div data-editable="" data-field="dez_whyBrain" contenteditable="true">
+              <strong class="text-[#352900]">✦ Por que faz bem ao cérebro:</strong> Jogos de estratégia e lógica criam novas conexões neurais enquanto fortalecem vínculos sociais e trazem risadas genuínas.
+            </div>
+          </div>
+
+          <div class="vintage-ticket amber-ticket mb-3">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-widest text-[#352900] border-b border-[#352900]/30 pb-1 mb-1.5">
+              <span>GUIA RÁPIDO • DEZEMBRO</span>
+              <span>MODO ANALÓGICO</span>
+            </div>
+            <p class="text-[11.5px] text-[#352900] leading-snug" data-editable="" data-field="dez_quickGuide" contenteditable="true">
+              Você não precisa de uma super estrutura. Um baralho comum, um quebra-cabeça de 500 peças na mesa da sala ou um jogo de perguntas já garante horas de diversão.
+            </p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#FBFDF7] border-2 border-[#352900] shadow-[2px_2px_0px_#C2B500] text-xs text-[#352900]" data-editable="" data-field="dez_recommendation" contenteditable="true">
+            <span class="font-extrabold text-[#D9383A]">★ Indicação do Mês:</span> Monte uma "cápsula do tempo" com um objeto pequeno ou papel de cada mês que você mais curtiu.
+          </div>
+        </div>
+          </div>
+
+          <!-- ======================================================= -->
+          <!-- ABA 4: CONQUISTAS — ESQUERDA (Retrospectiva Analógica) -->
+          <!-- ======================================================= -->
+          <div id="left-conquistas" class="tab-panel page-content-anim hidden">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-[#C2B500] text-[#352900] border border-[#352900] px-2.5 py-0.5 rounded-full mb-1" data-editable="" data-field="retro_badge" contenteditable="true">
+                  Encerramento
+                </span>
+                <h2 class="magazine-cutout block" data-editable="" data-field="retro_titulo" contenteditable="true">A Grande <em>Retrospectiva</em> Analógica</h2>
+              </div>
+              <!-- Sticker Original: Xícara de Chá & Livro -->
+              <svg class="hand-sticker w-12 h-12 shrink-0 rotate-6" viewBox="0 0 64 64" fill="none">
+                <path d="M16 28 H44 V42 C44 49, 38 54, 30 54 C22 54, 16 49, 16 42 Z" fill="#FFBC54" stroke="#352900" stroke-width="2.5"></path>
+                <path d="M44 32 H49 C52 32, 54 34, 54 37 C54 40, 52 42, 49 42 H44" stroke="#352900" stroke-width="2.5" stroke-linecap="round"></path>
+                <path d="M24 20 C24 16, 27 16, 27 12" stroke="#D9383A" stroke-width="2.2" stroke-linecap="round"></path>
+                <path d="M34 20 C34 16, 37 16, 37 12" stroke="#C2B500" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+
+            <p class="text-xs text-[#352900]/80 mb-3" data-editable="" data-field="retro_subtitulo" contenteditable="true">
+              Registre aqui suas memórias e descobertas ao longo dos 12 meses fora das telas. Tudo fica salvo automaticamente:
+            </p>
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-bold text-[#352900] mb-1" data-editable="" data-field="retro_label_1" contenteditable="true">
+                  1. Qual foi o desafio que mais me surpreendeu positivamente?
+                </label>
+                <textarea rows="2" class="notebook-input" data-storage="retro_q1" oninput="saveField(this)" placeholder="Escreva aqui o mês ou atividade que você mais amou..."></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#352900] mb-1" data-editable="" data-field="retro_label_2" contenteditable="true">
+                  2. Qual habilidade manual eu achei que seria difícil e adorei?
+                </label>
+                <textarea rows="2" class="notebook-input" data-storage="retro_q2" oninput="saveField(this)" placeholder="Ex: Aquarela, cerâmica fria, lettering..."></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#352900] mb-1" data-editable="" data-field="retro_label_3" contenteditable="true">
+                  3. Quantas horas mais ou menos eu ganhei fora do celular este ano?
+                </label>
+                <input type="text" class="notebook-input" data-storage="retro_q3" oninput="saveField(this)" placeholder="Ex: Cerca de 150 horas longe do feed!">
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#352900] mb-1" data-editable="" data-field="retro_label_4" contenteditable="true">
+                  4. Qual hobby eu quero levar para a minha rotina fixa no ano que vem?
+                </label>
+                <textarea rows="2" class="notebook-input" data-storage="retro_q4" oninput="saveField(this)" placeholder="Qual prática manual virou seu novo ritual favorito?"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rodapé discreto da página esquerda -->
+        <footer class="mt-4 pt-2 border-t border-[#352900]/15 flex items-center justify-between text-[10px] text-[#352900]/65 font-medium">
+          <span>Desafio: Exercitando o Cérebro em 12 Meses</span>
+          <span class="text-[10px] tracking-wide uppercase text-[#352900]/80 font-semibold">criatividade fora das telas ✦</span>
+        </footer>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PÁGINA DIREITA -->
+      <!-- ========================================================= -->
+      <section class="page-right journal-paper flex flex-col justify-between">
+        <div>
+          <!-- Cabeçalho Editorial da Página Direita -->
+          <header class="hidden sm:flex items-center justify-between text-[11px] font-bold text-[#352900]/75 pb-2 mb-4 border-b border-[#352900]/25">
+            <span id="rightHeaderContext">Manifesto Offline &amp; Compromisso</span>
+            <span class="text-[#D9383A] font-['Playfair_Display'] italic font-bold">Desafio: Exercitando o Cérebro em 12 Meses</span>
+          </header>
+
+          <!-- ======================================================= -->
+          <!-- ABA 1: INÍCIO — DIREITA (Termo, Caixa de Ferramentas e Adesivos dos 12 Meses) -->
+          <!-- ======================================================= -->
+          <div id="right-inicio" class="tab-panel page-content-anim">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="magazine-cutout sm-cutout" data-editable="" data-field="inicio_termo_titulo" contenteditable="true">Termo de <em>Compromisso</em></h2>
+              <!-- Sticker Original: Vasinho de Planta Jiboia -->
+              <svg class="hand-sticker w-11 h-11 shrink-0 -rotate-6" viewBox="0 0 64 64" fill="none">
+                <path d="M22 36 H42 L39 54 H25 Z" fill="#FFBC54" stroke="#352900" stroke-width="2.5" stroke-linejoin="round"></path>
+                <path d="M32 36 C32 24, 20 22, 18 14 C26 14, 32 20, 32 28" fill="#C2B500" stroke="#352900" stroke-width="2.2"></path>
+                <path d="M32 34 C32 22, 44 20, 46 12 C38 12, 32 18, 32 26" fill="#C2B500" stroke="#352900" stroke-width="2.2"></path>
+              </svg>
+            </div>
+
+            <!-- Cartão com Borda Ondulada em Periwinkle (#AEB7FF) -->
+            <div class="scalloped-card periwinkle-frame space-y-2.5 mb-3.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#352900] mb-0.5" data-editable="" data-field="termo_label_vicio" contenteditable="true">
+                  ☐ Meu maior vício digital hoje é:
+                </label>
+                <input type="text" class="notebook-input" data-storage="term_vicio" oninput="saveField(this)" placeholder="Ex: Rolar vídeos curtos antes de dormir...">
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-[#352900] mb-0.5" data-editable="" data-field="termo_label_maos" contenteditable="true">
+                  ☐ O que eu sinto falta de fazer com as mãos:
+                </label>
+                <input type="text" class="notebook-input" data-storage="term_maos" oninput="saveField(this)" placeholder="Ex: Pintar, escrever no papel, cozinhar com calma...">
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-[#352900] mb-0.5" data-editable="" data-field="termo_label_meta" contenteditable="true">
+                  ☐ Minha meta de tempo offline por semana:
+                </label>
+                <input type="text" class="notebook-input" data-storage="term_meta" oninput="saveField(this)" placeholder="Ex: 30 min por dia ou 3h no fim de semana">
+              </div>
+            </div>
+
+            <!-- Ticket Vintage: Caixa de Ferramentas Básica (Imagem 3) -->
+            <div class="vintage-ticket amber-ticket mb-3.5">
+              <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-widest text-[#352900] border-b border-[#352900]/30 pb-1 mb-1.5">
+                <span>TICKET • KIT ANALÓGICO</span>
+                <span>N° 012-OFFLINE</span>
+              </div>
+              <p class="text-[11.5px] text-[#352900] leading-snug" data-editable="" data-field="inicio_caixa_ferramentas" contenteditable="true">
+                <strong>Caixa de Ferramentas Básica:</strong> separe um cantinho em casa com um caderno sem pauta, canetas coloridas, tesoura, cola, uma boa playlist e sua bebida favorita.
+              </p>
+            </div>
+
+            <!-- Adesivos Interativos dos 12 Temas do Ano (Estilo Selos & Stickers Originais) -->
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="magazine-cutout alt-tilt sm-cutout !mb-0" data-editable="" data-field="inicio_temas_titulo" contenteditable="true">12 <em>Temas</em> do Ano</h3>
+              <span class="text-[10.5px] font-bold text-[#352900]/75 bg-[#F5D6FF] px-2 py-0.5 rounded-full border border-[#352900]/30">
+                Clique para abrir o mês ✦
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">
+              <button type="button" onclick="jumpToMonth('jan')" class="postage-stamp bg-[#F5D6FF] -rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#D9383A] uppercase">JAN • 01</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Junk Journal</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('fev')" class="postage-stamp bg-[#AEB7FF] rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#352900] uppercase">FEV • 02</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Aquarela</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('mar')" class="postage-stamp bg-[#FFBC54] -rotate-1 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#352900] uppercase">MAR • 03</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Cerâmica Fria</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('abr')" class="postage-stamp bg-[#C2B500] rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#FBFDF7] uppercase">ABR • 04</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Lettering</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('mai')" class="postage-stamp bg-[#FBFDF7] -rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#D9383A] uppercase">MAI • 05</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Leitura</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('jun')" class="postage-stamp bg-[#F5D6FF] rotate-1 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#352900] uppercase">JUN • 06</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Cozinha</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('jul')" class="postage-stamp bg-[#FFBC54] -rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#352900] uppercase">JUL • 07</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Cinema</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('ago')" class="postage-stamp bg-[#AEB7FF] rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#352900] uppercase">AGO • 08</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Fotografia</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('set')" class="postage-stamp bg-[#C2B500] -rotate-1 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#FBFDF7] uppercase">SET • 09</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Jardinagem</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('out')" class="postage-stamp bg-[#F5D6FF] rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#D9383A] uppercase">OUT • 10</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Spa &amp; Aromas</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('nov')" class="postage-stamp bg-[#FBFDF7] -rotate-2 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#352900] uppercase">NOV • 11</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Escrita</span>
+              </button>
+
+              <button type="button" onclick="jumpToMonth('dez')" class="postage-stamp bg-[#FFBC54] rotate-1 rounded-sm text-left cursor-pointer">
+                <span class="block text-[9px] font-extrabold text-[#D9383A] uppercase">DEZ • 12</span>
+                <span class="block font-['Playfair_Display'] font-bold text-[11px] text-[#352900] leading-tight">Jogos</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ======================================================= -->
+          <!-- ABA 2: 1º SEMESTRE — DIREITA (Checklist Semanas 1-4 + Reflexão) -->
+          <!-- ======================================================= -->
+          <div id="right-semestre1" class="tab-panel page-content-anim hidden">
+            <div id="monthRightContent-semestre1">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="magazine-cutout alt-tilt sm-cutout !mb-0" data-editable="" data-field="jun_weeks_heading" contenteditable="true">
+              Microdesafios de <em>Junho</em>
+            </h3>
+            <span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#C2B500]/40 border border-[#352900] text-[#352900]">
+              0/4 semanas
+            </span>
+          </div>
+
+          <div class="space-y-2 mb-4">
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('jun', 0, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 1</span>
+                  <span data-editable="" data-field="jun_week_1" contenteditable="true">Faça um lanche da tarde aesthetic e nutritivo (ex.: toast com abacate, banana bread ou overnight oats).</span>
+                </div>
+              </label>
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('jun', 1, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 2</span>
+                  <span data-editable="" data-field="jun_week_2" contenteditable="true">Crie uma bebida diferente e gelada em casa (ex.: matcha latte, chá gelado com frutas ou café cremoso).</span>
+                </div>
+              </label>
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('jun', 2, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 3</span>
+                  <span data-editable="" data-field="jun_week_3" contenteditable="true">Cozinhe um prato que você amava quando era criança.</span>
+                </div>
+              </label>
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('jun', 3, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 4</span>
+                  <span data-editable="" data-field="jun_week_4" contenteditable="true">Monte uma noite de degustação sozinha ou com amigas com algo feito por você.</span>
+                </div>
+              </label>
+            
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-[#352900] mb-1" data-editable="" data-field="jun_reflection_label" contenteditable="true">
+              ✎ Espaço de registro &amp; reflexão — Junho:
+            </label>
+            <textarea rows="5" class="lined-textarea" data-storage="reflection_jun" oninput="saveField(this)" placeholder="Anote aqui o que você criou, como se sentiu longe das telas ou cole ideias deste mês..."></textarea>
+          </div>
+        </div>
+          </div>
+
+          <!-- ======================================================= -->
+          <!-- ABA 3: 2º SEMESTRE — DIREITA (Checklist Semanas 1-4 + Reflexão) -->
+          <!-- ======================================================= -->
+          <div id="right-semestre2" class="tab-panel page-content-anim hidden">
+            <div id="monthRightContent-semestre2">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="magazine-cutout alt-tilt sm-cutout !mb-0" data-editable="" data-field="dez_weeks_heading" contenteditable="true">
+              Microdesafios de <em>Dezembro</em>
+            </h3>
+            <span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#C2B500]/40 border border-[#352900] text-[#352900]">
+              0/4 semanas
+            </span>
+          </div>
+
+          <div class="space-y-2 mb-4">
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('dez', 0, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 1</span>
+                  <span data-editable="" data-field="dez_week_1" contenteditable="true">Comece um quebra-cabeça bonito (deixe montando em um canto para colocar algumas peças todo dia).</span>
+                </div>
+              </label>
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('dez', 1, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 2</span>
+                  <span data-editable="" data-field="dez_week_2" contenteditable="true">Jogue uma partida de UNO, Dominó ou Stop/Adedonha com família ou amigos.</span>
+                </div>
+              </label>
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('dez', 2, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 3</span>
+                  <span data-editable="" data-field="dez_week_3" contenteditable="true">Crie sua própria lista física de "Melhores Momentos do Ano" (os 12 meses em 12 frases).</span>
+                </div>
+              </label>
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" onchange="toggleWeek('dez', 3, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana 4</span>
+                  <span data-editable="" data-field="dez_week_4" contenteditable="true">Abra a carta que você escreveu para si mesma lá em Janeiro e celebre o quanto você evoluiu!</span>
+                </div>
+              </label>
+            
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-[#352900] mb-1" data-editable="" data-field="dez_reflection_label" contenteditable="true">
+              ✎ Espaço de registro &amp; reflexão — Dezembro:
+            </label>
+            <textarea rows="5" class="lined-textarea" data-storage="reflection_dez" oninput="saveField(this)" placeholder="Anote aqui o que você criou, como se sentiu longe das telas ou cole ideias deste mês..."></textarea>
+          </div>
+        </div>
+          </div>
+
+          <!-- ======================================================= -->
+          <!-- ABA 4: CONQUISTAS — DIREITA (Galeria Final dos 12 Meses) -->
+          <!-- ======================================================= -->
+          <div id="right-conquistas" class="tab-panel page-content-anim hidden">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h2 class="magazine-cutout sm-cutout !mb-0" data-editable="" data-field="galeria_titulo" contenteditable="true">Galeria de <em>Conquistas</em></h2>
+              <span id="galleryCountPill" class="text-[11px] font-extrabold bg-[#FFBC54] text-[#352900] border border-[#352900] px-2.5 py-0.5 rounded-full">0 de 12 concluídos</span>
+            </div>
+            <p class="text-xs text-[#352900]/80 mb-3" data-editable="" data-field="galeria_subtitulo" contenteditable="true">
+              Marque cada mês concluído ou clique no selo para carimbar sua conquista (sincronizado automaticamente com as semanas):
+            </p>
+
+            <!-- Grid 1º Semestre e 2º Semestre -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="achievementsGrid">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#352900] text-[#FBFDF7]">
+            1º Semestre
+          </div>
+          
+              <button type="button" onclick="toggleManualAchievement('jan')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Janeiro: Junk Journal</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('fev')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Fevereiro: Aquarela</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('mar')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Março: Cerâmica Fria</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('abr')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Abril: Lettering &amp; Doodles</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('mai')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Maio: Leitura Profunda</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('jun')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Junho: Cozinha Criativa</span>
+                
+              </button>
+            
+        </div>
+      
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#352900] text-[#FBFDF7]">
+            2º Semestre
+          </div>
+          
+              <button type="button" onclick="toggleManualAchievement('jul')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Julho: Clube de Cinema Analógico</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('ago')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Agosto: Fotografia Intencional</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('set')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Setembro: Jardinagem</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('out')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Outubro: Spa &amp; Aromas</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('nov')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Novembro: Escrita Criativa</span>
+                
+              </button>
+            
+              <button type="button" onclick="toggleManualAchievement('dez')" class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black bg-white">
+                  
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">Dezembro: Jogos &amp; Conexão</span>
+                
+              </button>
+            
+        </div>
+      </div>
+          </div>
+        </div>
+
+        <!-- Rodapé discreto da página direita -->
+        <footer class="mt-4 pt-2 border-t border-[#352900]/15 flex items-center justify-between text-[10px] text-[#352900]/65 font-medium">
+          <span>Use as abas laterais para navegar entre os semestres →</span>
+          <span class="font-['Playfair_Display'] italic font-bold">2026</span>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 0. CONFIGURAÇÃO SUPABASE (COLE SUA URL E ANON KEY ENTRE AS ASPAS ABAIXO)
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = 'https://jlmercvegumywoxrwnnt.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_-8D-kvcfd_sd2qSFAIWaGg_ybWo9ZVp';
+    const SUPABASE_CONFIG_KEY = 'planner_analogico_sb_config_v1';
+
+    let supabaseClient = null;
+    let currentCloudUser = null;
+
+    // =========================================================================
+    // 1. BANCO DE DADOS COMPLETO DO PDF (12 MESES) + STICKERS SVG ORIGINAIS
+    // =========================================================================
+    const MONTH_STICKERS = {
+      jan: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><rect x="14" y="12" width="36" height="40" rx="4" fill="#F5D6FF" stroke="#352900" stroke-width="2.5"/><path d="M22 22 H42 M22 30 H36 M22 38 H40" stroke="#352900" stroke-width="2.2" stroke-linecap="round"/><circle cx="42" cy="40" r="6" fill="#FFBC54" stroke="#352900" stroke-width="2"/></svg>`,
+      fev: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="34" rx="22" ry="17" fill="#FBFDF7" stroke="#352900" stroke-width="2.5"/><circle cx="22" cy="28" r="4" fill="#D9383A"/><circle cx="34" cy="25" r="4" fill="#FFBC54"/><circle cx="43" cy="32" r="4" fill="#AEB7FF"/><circle cx="36" cy="41" r="4" fill="#C2B500"/></svg>`,
+      mar: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><path d="M22 20 C22 14, 42 14, 42 20 L46 44 C46 50, 18 50, 18 44 Z" fill="#FFBC54" stroke="#352900" stroke-width="2.5"/><ellipse cx="32" cy="20" rx="10" ry="3.5" fill="#F5D6FF" stroke="#352900" stroke-width="2"/></svg>`,
+      abr: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><path d="M16 48 L22 28 L44 12 L52 20 L36 42 Z" fill="#AEB7FF" stroke="#352900" stroke-width="2.5" stroke-linejoin="round"/><circle cx="34" cy="30" r="3" fill="#352900"/><path d="M16 48 L28 36" stroke="#352900" stroke-width="2.2"/></svg>`,
+      mai: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><path d="M10 18 C20 16, 28 19, 32 23 C36 19, 44 16, 54 18 V48 C44 46, 36 49, 32 52 C28 49, 20 46, 10 48 Z" fill="#FBFDF7" stroke="#352900" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 23 V52" stroke="#352900" stroke-width="2.2"/><path d="M40 17 V30 L43 27 L46 30 V17" fill="#D9383A" stroke="#352900" stroke-width="1.8"/></svg>`,
+      jun: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><path d="M14 38 C14 26, 50 26, 50 38 Z" fill="#FFBC54" stroke="#352900" stroke-width="2.5"/><rect x="12" y="38" width="40" height="8" rx="4" fill="#F5D6FF" stroke="#352900" stroke-width="2.5"/><circle cx="32" cy="22" r="4" fill="#D9383A" stroke="#352900" stroke-width="2"/></svg>`,
+      jul: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><rect x="14" y="20" width="36" height="30" rx="4" fill="#AEB7FF" stroke="#352900" stroke-width="2.5"/><path d="M14 28 H50" stroke="#352900" stroke-width="2.5"/><path d="M22 20 L28 28 M36 20 L42 28" stroke="#352900" stroke-width="2.5"/><circle cx="32" cy="39" r="5" fill="#FFBC54" stroke="#352900" stroke-width="2"/></svg>`,
+      ago: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><rect x="12" y="22" width="40" height="28" rx="6" fill="#F5D6FF" stroke="#352900" stroke-width="2.5"/><circle cx="32" cy="36" r="8" fill="#FBFDF7" stroke="#352900" stroke-width="2.5"/><circle cx="32" cy="36" r="4" fill="#C2B500"/><rect x="24" y="16" width="16" height="6" rx="2" fill="#FFBC54" stroke="#352900" stroke-width="2"/></svg>`,
+      set: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><path d="M22 36 H42 L39 54 H25 Z" fill="#C2B500" stroke="#352900" stroke-width="2.5"/><path d="M32 36 C24 24, 14 22, 16 14 C24 14, 30 22, 32 30" fill="#AEB7FF" stroke="#352900" stroke-width="2.2"/><path d="M32 34 C40 22, 50 20, 48 12 C40 12, 34 20, 32 28" fill="#FFBC54" stroke="#352900" stroke-width="2.2"/></svg>`,
+      out: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><rect x="20" y="28" width="24" height="24" rx="4" fill="#F5D6FF" stroke="#352900" stroke-width="2.5"/><path d="M32 14 C36 19, 36 24, 32 26 C28 24, 28 19, 32 14 Z" fill="#FFBC54" stroke="#352900" stroke-width="2"/><path d="M20 36 H44" stroke="#352900" stroke-width="2"/></svg>`,
+      nov: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><rect x="12" y="20" width="40" height="26" rx="4" fill="#FBFDF7" stroke="#352900" stroke-width="2.5"/><path d="M12 22 L32 36 L52 22" stroke="#352900" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="35" r="4.5" fill="#D9383A" stroke="#352900" stroke-width="1.8"/></svg>`,
+      dez: `<svg class="hand-sticker w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none"><rect x="16" y="16" width="32" height="32" rx="6" fill="#FFBC54" stroke="#352900" stroke-width="2.5"/><circle cx="25" cy="25" r="2.8" fill="#352900"/><circle cx="39" cy="25" r="2.8" fill="#352900"/><circle cx="32" cy="32" r="2.8" fill="#D9383A"/><circle cx="25" cy="39" r="2.8" fill="#352900"/><circle cx="39" cy="39" r="2.8" fill="#352900"/></svg>`
+    };
+
+    const MONTHS_DATA = [
+      // --- 1º SEMESTRE ---
+      {
+        id: 'jan',
+        semester: 'semestre1',
+        name: 'Janeiro',
+        shortTitle: 'Junk Journal',
+        cutoutTitle: 'Janeiro: O <em>Poder</em> do Papel',
+        subtitle: 'Junk Journal & Scrapbook',
+        badgeColor: 'bg-[#F5D6FF]',
+        whatIs: 'Criar um diário visual usando recortes, embalagens bonitas, ingressos, adesivos e anotações à mão.',
+        whyBrain: 'Estimula a memória visual, o senso estético e a coordenação motora fina.',
+        quickGuide: 'Separe um caderno e comece a guardar "lixo bonito" (a caixa daquele sérum novo, o lacre do café, uma folha seca do passeio com o pet). Combine com colagens e frases soltas sobre o seu dia.',
+        recommendation: 'Livro Roube como um Artista, de Austin Kleon.',
+        weeks: [
+          'Faça seu Vision Board (quadro de sonhos) analógico para o ano.',
+          'Crie uma página sobre a sua rotina de skincare atual (desenhe ou cole os rótulos).',
+          'Página temática: "Coisas que me fizeram sorrir essa semana".',
+          'Monte uma carta para a sua "eu" de dezembro e cole em um envelope dentro do caderno.'
+        ]
+      },
+      {
+        id: 'fev',
+        semester: 'semestre1',
+        name: 'Fevereiro',
+        shortTitle: 'Aquarela',
+        cutoutTitle: 'Fevereiro: Estética em <em>Pinceladas</em>',
+        subtitle: 'Aquarela Descomplicada',
+        badgeColor: 'bg-[#AEB7FF]',
+        whatIs: 'Pintar com aquarela sem buscar perfeição — focando em misturas de cores, gradientes e formas orgânicas.',
+        whyBrain: 'Reduz a ansiedade e treina a paciência e o foco no momento presente (a tinta exige que você espere secar!).',
+        quickGuide: 'Você só precisa de um estojo escolar básico, papel de gramatura mais grossa (mínimo 200g), um copo de água e um pano. Dica: molhe o papel antes de colocar a tinta para ver as cores dançarem sozinhas.',
+        recommendation: 'Ouça um álbum instrumental de Lo-fi Beats ou Bossa Nova enquanto pinta.',
+        weeks: [
+          'Faça uma paleta de cores inspirada na sua maquiagem ou roupa favorita.',
+          'Pinte um retrato abstrato ou minimalista do seu pet (ou do animal que você mais ama).',
+          'Pinte 5 folhas ou flores usando apenas duas cores misturadas.',
+          'Crie um marca-páginas personalizado para sua leitura atual.'
+        ]
+      },
+      {
+        id: 'mar',
+        semester: 'semestre1',
+        name: 'Março',
+        shortTitle: 'Cerâmica Fria',
+        cutoutTitle: 'Março: Mãos na <em>Massa</em>',
+        subtitle: 'Cerâmica Fria / Biscuit',
+        badgeColor: 'bg-[#FFBC54]',
+        whatIs: 'Modelar objetos de decoração ou organização usando massa de modelar que seca ao ar livre (não precisa de forno).',
+        whyBrain: 'O tato estimula áreas sensoriais adormecidas pelas telas lisas de vidro do celular.',
+        quickGuide: 'Compre massa de cerâmica fria (ou air dry clay). Tenha um potinho com água por perto para alisar as imperfeições com o dedo. Depois de seco (24h-48h), lixe, pinte com tinta acrílica e passe verniz.',
+        recommendation: 'Livro Grande Magia, de Elizabeth Gilbert (sobre criatividade sem medo).',
+        weeks: [
+          'Um pratinho de joias (trinket dish) em formato de nuvem, coração ou folha.',
+          'Um porta-incenso ou descansador de pincel de maquiagem.',
+          'Um imã de geladeira fofo (pode ser um cogumelo, um batom ou uma patinha).',
+          'Pinte e finalize suas peças para decorar sua penteadeira ou mesa de trabalho.'
+        ]
+      },
+      {
+        id: 'abr',
+        semester: 'semestre1',
+        name: 'Abril',
+        shortTitle: 'Lettering & Doodles',
+        cutoutTitle: 'Abril: Letra <em>Bonita</em> &amp; Doodles',
+        subtitle: 'Lettering & Ilustração',
+        badgeColor: 'bg-[#C2B500]',
+        whatIs: 'Treinar caligrafia artística e pequenos desenhos simples (doodles) para deixar seus cadernos lindos.',
+        whyBrain: 'Escrever à mão ativa áreas de memória e criatividade que digitar no teclado ignora completamente.',
+        quickGuide: 'Você não precisa de canetas caras! Use o truque da "falsa caligrafia": escreva em letra cursiva normal e depois engrosse todos os traços que descem.',
+        recommendation: 'Crie o hábito de anotar ideias de conteúdo no papel antes de abrir qualquer aplicativo.',
+        weeks: [
+          'Treine o alfabeto inteiro e descubra qual estilo de letra mais combina com você.',
+          'Desenhe 10 doodles de lifestyle (xícara de café, livro aberto, máscara de cílios, óculos, plantinha).',
+          'Escreva uma citação de um livro que você ama usando estilos diferentes de fonte.',
+          'Crie um cardápio semanal bonito ou um tracker de hábitos à mão para deixar na geladeira.'
+        ]
+      },
+      {
+        id: 'mai',
+        semester: 'semestre1',
+        name: 'Maio',
+        shortTitle: 'Leitura Profunda',
+        cutoutTitle: 'Maio: Clube do <em>Livro</em> Particular',
+        subtitle: 'Leitura Profunda & Grifos',
+        badgeColor: 'bg-[#F5D6FF]',
+        whatIs: 'Resgatar o prazer de ler um livro físico do começo ao fim, interagindo com as páginas (anotando, usando post-its e grifando).',
+        whyBrain: 'Reconstrói sua capacidade de concentração prolongada (que o excesso de vídeos curtos costuma encurtar).',
+        quickGuide: 'Escolha um gênero que te prenda logo nas primeiras 10 páginas. Prepare um cantinho confortável, deixe o celular no modo avião em outro cômodo e coloque um cronômetro de 25 minutos para ler sem interrupções.',
+        recommendation: 'Os Sete Maridos de Evelyn Hugo (Taylor Jenkins Reid) ou Teto para Dois (Beth O\'Leary).',
+        weeks: [
+          'Crie seu sistema de cores de post-its (rosa para frases bonitas, azul para risadas, verde para reflexões).',
+          'Leia por 20 minutos ao ar livre ou deitada no chão perto do seu pet.',
+          'Escreva uma pequena resenha honesta (ou uma "ficha literária") no planner.',
+          'Indique o livro para uma amiga ou escreva uma carta para o personagem principal.'
+        ]
+      },
+      {
+        id: 'jun',
+        semester: 'semestre1',
+        name: 'Junho',
+        shortTitle: 'Cozinha Criativa',
+        cutoutTitle: 'Junho: <em>Alquimia</em> na Cozinha',
+        subtitle: 'Receitas Saudáveis & Confeitaria',
+        badgeColor: 'bg-[#FFBC54]',
+        whatIs: 'Cozinhar algo novo do zero, prestando atenção aos cheiros, texturas e montagem do prato (estilo aesthetic).',
+        whyBrain: 'É uma forma prática de mindfulness sensorial que envolve planejamento, tempo e recompensa deliciosa.',
+        quickGuide: 'Escolha uma receita que tenha no máximo 7 ingredientes para não se estressar. Organize tudo na bancada antes de ligar o fogão (mise en place).',
+        recommendation: 'Escreva suas receitas favoritas em um caderninho próprio (uma tradição incrível e fora das telas!).',
+        weeks: [
+          'Faça um lanche da tarde aesthetic e nutritivo (ex.: toast com abacate, banana bread ou overnight oats).',
+          'Crie uma bebida diferente e gelada em casa (ex.: matcha latte, chá gelado com frutas ou café cremoso).',
+          'Faça um petisco caseiro e seguro para o seu pet (ex.: biscoitinho de banana e aveia para cães ou sachê natural).',
+          'Monte uma noite de degustação sozinha ou com amigas com algo feito por você.'
+        ]
+      },
+
+      // --- 2º SEMESTRE ---
+      {
+        id: 'jul',
+        semester: 'semestre2',
+        name: 'Julho',
+        shortTitle: 'Clube de Cinema Analógico',
+        cutoutTitle: 'Julho: Sessão <em>Pipoca</em> &amp; Crítica',
+        subtitle: 'Clube de Cinema Analógico',
+        badgeColor: 'bg-[#AEB7FF]',
+        whatIs: 'Assistir a filmes escolhidos com intenção sem mexer no celular durante a sessão e criar seu próprio diário de cinema com críticas, pôsteres desenhados e impressões.',
+        whyBrain: 'Treina a atenção narrativa de longa duração, amplia o repertório cultural e estimula a análise estética e emocional.',
+        quickGuide: 'Monte uma programação de fim de semana ou de férias, prepare um lanche especial e deixe o celular fora do alcance. Após cada filme, anote 3 coisas antes de dormir: uma cena marcante, uma fala e a nota do seu coração.',
+        recommendation: 'Organize uma sessão de cinema na sala de casa ou convide amigas para votar no filme da noite.',
+        weeks: [
+          'Faça uma maratona temática (ex.: comédias românticas dos anos 2000, filmes de época ou animações).',
+          'Reassista a um filme que marcou sua adolescência e escreva o que mudou no seu olhar hoje.',
+          'Desenhe uma versão minimalista do pôster de um filme que você amou neste mês.',
+          'Monte um "Top 3 de Julho" e escreva uma recomendação curta para mandar a uma amiga.'
+        ]
+      },
+      {
+        id: 'ago',
+        semester: 'semestre2',
+        name: 'Agosto',
+        shortTitle: 'Fotografia Intencional',
+        cutoutTitle: 'Agosto: <em>Olhar</em> de Cinema',
+        subtitle: 'Fotografia Analógica ou Intencional',
+        badgeColor: 'bg-[#F5D6FF]',
+        whatIs: 'Sair do modo "tirar 50 fotos iguais para o feed" e praticar a fotografia intencional (com câmera descartável, Polaroid, ou apenas olhando a luz pela casa e registrando uma única foto por momento).',
+        whyBrain: 'Exercita a observação ativa do mundo real ao seu redor e ensina a aceitar a imperfeição do clique único.',
+        quickGuide: 'Preste atenção na Golden Hour (o fim da tarde, por volta das 16h30-17h30). Procure sombras bonitas, reflexos em copos d\'água e texturas na parede.',
+        recommendation: 'Livro O Olho do Fotógrafo, de Michael Freeman (ou apenas folhear revistas de moda antigas).',
+        weeks: [
+          'Caça às cores: registre 5 objetos reais da sua cor favorita que encontrar na rua.',
+          'Ensaio Golden Hour do seu pet (ou de uma planta/flor favorita).',
+          'Fotografe o seu "canto de paz" em casa sem arrumar nada antes.',
+          'Escolha 4 fotos desse mês, mande revelar em papel e cole neste planner.'
+        ]
+      },
+      {
+        id: 'set',
+        semester: 'semestre2',
+        name: 'Setembro',
+        shortTitle: 'Jardinagem',
+        cutoutTitle: 'Setembro: <em>Verde</em> em Casa',
+        subtitle: 'Jardinagem & Cuidados com Plantas',
+        badgeColor: 'bg-[#C2B500]',
+        whatIs: 'Cuidar de plantas reais, aprender sobre solo, rega, sol e fazer mudas para transformar o ambiente.',
+        whyBrain: 'Conecta com o ciclo natural da vida (tudo leva tempo para crescer) e melhora a qualidade do ar e do humor.',
+        quickGuide: 'Comece com plantas "à prova de esquecimento": Jiboia, Zamioculca, Espada-de-São-Jorge ou Alecrim. Lembre-se: sempre verifique se a planta é pet-friendly (não tóxica) antes de levar para casa!',
+        recommendation: 'Pesquise a lista de plantas seguras para cães e gatos (ex.: Maranta, Palmeira-Areca, Samambaia).',
+        weeks: [
+          'Adote uma plantinha nova ou faça uma limpeza nas folhas das que você já tem.',
+          'Faça uma muda na água (coloque um galhinho de jiboia em um copo bonito e observe as raízes crescerem).',
+          'Pinte ou decore um vaso simples de barro para combinar com seu estilo.',
+          'Crie um diário botânico: anote o nome, a frequência de rega e o "humor" das suas plantas.'
+        ]
+      },
+      {
+        id: 'out',
+        semester: 'semestre2',
+        name: 'Outubro',
+        shortTitle: 'Spa & Aromas',
+        cutoutTitle: 'Outubro: <em>Spa</em> &amp; Aromas',
+        subtitle: 'Autocuidado DIY & Velas',
+        badgeColor: 'bg-[#F5D6FF]',
+        whatIs: 'Criar seus próprios rituais sensoriais em casa: esfoliantes naturais, escalda-pés, velas artesanais ou sachês perfumados para o guarda-roupa.',
+        whyBrain: 'Ativa o sistema límbico (centro das emoções e memórias) através do olfato, sinalizando relaxamento profundo.',
+        quickGuide: 'Para um esfoliante incrível em 2 minutos: misture 3 colheres de açúcar cristal, 2 colheres de óleo de coco ou amêndoas e gotinhas de óleo essencial de lavanda ou laranja doce.',
+        recommendation: 'Use óleos essenciais cítricos para criatividade pela manhã e lavanda para desligar a mente à noite.',
+        weeks: [
+          'Monte uma receita de esfoliante corporal natural e guarde em um potinho de vidro bonito.',
+          'Noite de escalda-pés com sal grosso, camomila e zero notificações.',
+          'Faça um sachê perfumado com tecido e cravo/lavanda para suas gavetas.',
+          'Crie um "Spa Day" em casa completo (máscara facial, cabelo hidratado, chá quente e roupão).'
+        ]
+      },
+      {
+        id: 'nov',
+        semester: 'semestre2',
+        name: 'Novembro',
+        shortTitle: 'Escrita Criativa',
+        cutoutTitle: 'Novembro: A Arte de <em>Contar</em> Histórias',
+        subtitle: 'Escrita Criativa & Cartas',
+        badgeColor: 'bg-[#AEB7FF]',
+        whatIs: 'Soltar a imaginação no papel — escrevendo contos curtos, poemas, crônicas do cotidiano ou cartas reais para pessoas que você ama.',
+        whyBrain: 'Organiza pensamentos bagunçados, expande o vocabulário e ajuda a processar sentimentos sem filtro.',
+        quickGuide: 'Use a técnica da "Escrita Livre": coloque um timer de 10 minutos e escreva sem parar e sem julgar a gramática. Se travar, escreva "não sei o que escrever" até uma ideia nova surgir.',
+        recommendation: 'Livro As Coisas que Você Só Vê Quando Desacelera, de Haemin Sunim.',
+        weeks: [
+          'Escreva uma pequena história em que o seu pet (ou um animal de rua) é o narrador do dia.',
+          'Crie uma crônica engraçada sobre um perrengue real da sua vida adulta.',
+          'Escreva uma carta à mão para uma amiga ou familiar dizendo o quanto você admira essa pessoa (e entregue ou envie pelo correio!).',
+          'Invente uma lista de "10 pequenas luxúrias acessíveis" que transformam a sua semana.'
+        ]
+      },
+      {
+        id: 'dez',
+        semester: 'semestre2',
+        name: 'Dezembro',
+        shortTitle: 'Jogos & Conexão',
+        cutoutTitle: 'Dezembro: O Grande <em>Encontro</em>',
+        subtitle: 'Jogos Analógicos & Celebração',
+        badgeColor: 'bg-[#FFBC54]',
+        whatIs: 'Fechar o ano trocando as telas por conexões reais ao redor de uma mesa: quebra-cabeças, jogos de tabuleiro, baralho ou caixas de conversa.',
+        whyBrain: 'Jogos de estratégia e lógica criam novas conexões neurais enquanto fortalecem vínculos sociais e trazem risadas genuínas.',
+        quickGuide: 'Você não precisa de uma super estrutura. Um baralho comum, um quebra-cabeça de 500 peças na mesa da sala ou um jogo de perguntas já garante horas de diversão.',
+        recommendation: 'Monte uma "cápsula do tempo" com um objeto pequeno ou papel de cada mês que você mais curtiu.',
+        weeks: [
+          'Comece um quebra-cabeça bonito (deixe montando em um canto para colocar algumas peças todo dia).',
+          'Jogue uma partida de UNO, Dominó ou Stop/Adedonha com família ou amigos.',
+          'Crie sua própria lista física de "Melhores Momentos do Ano" (os 12 meses em 12 frases).',
+          'Abra a carta que você escreveu para si mesma lá em Janeiro e celebre o quanto você evoluiu!'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL ESTRUTURADO EM JSON (plannerState) + LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'planner_analogico_12meses_state_v3';
+
+    let plannerState = {
+      schemaVersion: 3,
+      updatedAt: null,
+      activeTab: 'inicio',
+      selectedMonthSem1: 'jan',
+      selectedMonthSem2: 'jul',
+      weeksCompleted: {},
+      monthCompletedManual: {},
+      fields: {},
+      customTexts: {}
+    };
+
+    let isEditMode = false;
+    let cloudSyncTimer = null;
+
+    function updateSyncStatus(status, text) {
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusText');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        status === 'synced' ? 'bg-[#C2B500]' :
+        status === 'saving' ? 'bg-[#FFBC54] animate-pulse' :
+        status === 'error' ? 'bg-[#D9383A]' : 'bg-[#AEB7FF]'
+      );
+    }
+
+    function showToast(message) {
+      const toastBox = document.getElementById('toastBox');
+      const toastText = document.getElementById('toastText');
+      if (!toastBox || !toastText) return;
+      toastText.textContent = message;
+      toastBox.classList.remove('opacity-0', '-translate-y-2');
+      toastBox.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        toastBox.classList.add('opacity-0', '-translate-y-2');
+        toastBox.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          plannerState = {
+            ...plannerState,
+            ...parsed,
+            weeksCompleted: parsed.weeksCompleted || {},
+            monthCompletedManual: parsed.monthCompletedManual || {},
+            fields: parsed.fields || {},
+            customTexts: parsed.customTexts || {}
+          };
+        }
+      } catch (err) {
+        console.warn('Falha ao carregar estado local:', err);
+      }
+    }
+
+    function saveState(skipCloud = false) {
+      plannerState.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerState));
+        updateSyncStatus('synced', currentCloudUser ? 'Sincronizado na nuvem' : 'Salvo neste aparelho');
+      } catch (err) {
+        console.error('Erro ao salvar no localStorage:', err);
+        updateSyncStatus('error', 'Erro ao salvar');
+      }
+
+      if (!skipCloud && currentCloudUser && supabaseClient) {
+        updateSyncStatus('saving', 'Sincronizando...');
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          syncWithSupabase(false);
+        }, 850);
+      }
+    }
+
+    // =========================================================================
+    // 3. EDIÇÃO PERSISTENTE DE TEXTOS (data-editable + data-field)
+    // =========================================================================
+    function applySavedCustomTexts() {
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        const key = el.getAttribute('data-field');
+        if (key && Object.prototype.hasOwnProperty.call(plannerState.customTexts, key)) {
+          el.innerHTML = plannerState.customTexts[key];
+        }
+        el.contentEditable = isEditMode ? 'true' : 'false';
+      });
+    }
+
+    function captureEditableElement(el) {
+      if (!el || !el.hasAttribute('data-editable')) return;
+      const key = el.getAttribute('data-field');
+      if (!key) return;
+      plannerState.customTexts[key] = el.innerHTML;
+      saveState();
+    }
+
+    function toggleEditMode() {
+      // Antes de desligar o modo de edição, garante que o elemento focado seja salvo
+      if (isEditMode && document.activeElement && document.activeElement.hasAttribute('data-editable')) {
+        captureEditableElement(document.activeElement);
+      }
+
+      isEditMode = !isEditMode;
+      document.body.classList.toggle('edit-mode-active', isEditMode);
+
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        el.contentEditable = isEditMode ? 'true' : 'false';
+      });
+
+      const label = document.getElementById('editBtnLabel');
+      const btn = document.getElementById('toggleEditBtn');
+      if (label && btn) {
+        if (isEditMode) {
+          label.textContent = 'Concluir Edição';
+          btn.classList.remove('bg-[#AEB7FF]');
+          btn.classList.add('bg-[#C2B500]');
+          showToast('Modo de Edição ativado! Clique em qualquer texto destacado para alterar.');
+        } else {
+          label.textContent = 'Editar Textos';
+          btn.classList.remove('bg-[#C2B500]');
+          btn.classList.add('bg-[#AEB7FF]');
+          showToast('Edições salvas com sucesso!');
+        }
+      }
+    }
+
+    // Delegação global para salvar em tempo real no input e ao sair do campo (focusout)
+    document.addEventListener('input', (e) => {
+      const target = e.target.closest('[data-editable]');
+      if (target) {
+        captureEditableElement(target);
+      }
+    });
+
+    document.addEventListener('focusout', (e) => {
+      const target = e.target.closest('[data-editable]');
+      if (target) {
+        captureEditableElement(target);
+      }
+    });
+
+    // =========================================================================
+    // 4. CAMPOS DE FORMULÁRIO, CHECKBOXES E PROGRESSO DOS 12 MESES
+    // =========================================================================
+    function saveField(el) {
+      const key = el.getAttribute('data-storage');
+      if (!key) return;
+      plannerState.fields[key] = el.value;
+      saveState();
+    }
+
+    function restoreStaticFields() {
+      document.querySelectorAll('[data-storage]').forEach(el => {
+        const key = el.getAttribute('data-storage');
+        if (key && Object.prototype.hasOwnProperty.call(plannerState.fields, key)) {
+          el.value = plannerState.fields[key];
+        }
+      });
+    }
+
+    function isMonthCompleted(monthId) {
+      const weeks = plannerState.weeksCompleted[monthId] || [false, false, false, false];
+      const allFour = weeks.length >= 4 && weeks.every(Boolean);
+      return allFour || Boolean(plannerState.monthCompletedManual[monthId]);
+    }
+
+    function toggleWeek(monthId, weekIndex, checked) {
+      if (!plannerState.weeksCompleted[monthId]) {
+        plannerState.weeksCompleted[monthId] = [false, false, false, false];
+      }
+      plannerState.weeksCompleted[monthId][weekIndex] = checked;
+      saveState();
+      updateProgressUI();
+      if (plannerState.activeTab === 'conquistas') {
+        renderAchievementsGrid();
+      }
+    }
+
+    function toggleManualAchievement(monthId) {
+      const current = isMonthCompleted(monthId);
+      if (current) {
+        plannerState.monthCompletedManual[monthId] = false;
+        plannerState.weeksCompleted[monthId] = [false, false, false, false];
+      } else {
+        plannerState.monthCompletedManual[monthId] = true;
+      }
+      saveState();
+      updateProgressUI();
+      renderAchievementsGrid();
+      if (plannerState.activeTab === 'semestre1' || plannerState.activeTab === 'semestre2') {
+        renderSemesterView(plannerState.activeTab);
+      }
+    }
+
+    function updateProgressUI() {
+      const completedCount = MONTHS_DATA.filter(m => isMonthCompleted(m.id)).length;
+      const badge = document.getElementById('globalProgressBadge');
+      const galleryPill = document.getElementById('galleryCountPill');
+      if (badge) badge.textContent = `${completedCount}/12 meses`;
+      if (galleryPill) galleryPill.textContent = `${completedCount} de 12 concluídos`;
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DOS MESES (1º E 2º SEMESTRES) E GALERIA DE CONQUISTAS
+    // =========================================================================
+    function renderSemesterView(semester) {
+      const semesterMonths = MONTHS_DATA.filter(m => m.semester === semester);
+      const selectedId = semester === 'semestre1' ? plannerState.selectedMonthSem1 : plannerState.selectedMonthSem2;
+      const month = semesterMonths.find(m => m.id === selectedId) || semesterMonths[0];
+
+      // Pills de seleção rápida dos meses
+      const pillsContainer = document.getElementById(`pills-${semester}`);
+      if (pillsContainer) {
+        pillsContainer.innerHTML = semesterMonths.map(m => {
+          const active = m.id === month.id;
+          const done = isMonthCompleted(m.id);
+          return `
+            <button type="button" onclick="selectMonth('${semester}', '${m.id}')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#352900] transition cursor-pointer flex items-center gap-1 ${
+                active
+                  ? 'bg-[#352900] text-[#FBFDF7] shadow-[2px_2px_0px_#C2B500]'
+                  : `${m.badgeColor} text-[#352900] hover:brightness-95`
+              }">
+              <span>${m.name.slice(0, 3).toUpperCase()}</span>
+              ${done ? '<span class="text-[#C2B500]">★</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Conteúdo da Página Esquerda do Mês
+      const leftContainer = document.getElementById(`monthLeftContent-${semester}`);
+      if (leftContainer) {
+        leftContainer.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider ${month.badgeColor} text-[#352900] border border-[#352900] px-2.5 py-0.5 rounded-full mb-1" data-editable data-field="${month.id}_subtitle">
+                ${month.subtitle}
+              </span>
+              <h2 class="magazine-cutout block" data-editable data-field="${month.id}_cutoutTitle">${month.cutoutTitle}</h2>
+            </div>
+            ${MONTH_STICKERS[month.id] || ''}
+          </div>
+
+          <div class="scalloped-card mb-3 space-y-2 text-xs text-[#352900] leading-relaxed">
+            <div data-editable data-field="${month.id}_whatIs">
+              <strong class="text-[#D9383A]">✦ O que é:</strong> ${month.whatIs}
+            </div>
+            <div data-editable data-field="${month.id}_whyBrain">
+              <strong class="text-[#352900]">✦ Por que faz bem ao cérebro:</strong> ${month.whyBrain}
+            </div>
+          </div>
+
+          <div class="vintage-ticket ${semester === 'semestre1' ? '' : 'amber-ticket'} mb-3">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-widest text-[#352900] border-b border-[#352900]/30 pb-1 mb-1.5">
+              <span>GUIA RÁPIDO • ${month.name.toUpperCase()}</span>
+              <span>MODO ANALÓGICO</span>
+            </div>
+            <p class="text-[11.5px] text-[#352900] leading-snug" data-editable data-field="${month.id}_quickGuide">
+              ${month.quickGuide}
+            </p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#FBFDF7] border-2 border-[#352900] shadow-[2px_2px_0px_#C2B500] text-xs text-[#352900]" data-editable data-field="${month.id}_recommendation">
+            <span class="font-extrabold text-[#D9383A]">★ Indicação do Mês:</span> ${month.recommendation}
+          </div>
+        `;
+      }
+
+      // Conteúdo da Página Direita do Mês (4 Semanas + Reflexão)
+      const weeksState = plannerState.weeksCompleted[month.id] || [false, false, false, false];
+      const reflectionVal = plannerState.fields[`reflection_${month.id}`] || '';
+
+      const rightContainer = document.getElementById(`monthRightContent-${semester}`);
+      if (rightContainer) {
+        rightContainer.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="magazine-cutout alt-tilt sm-cutout !mb-0" data-editable data-field="${month.id}_weeks_heading">
+              Microdesafios de <em>${month.name}</em>
+            </h3>
+            <span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#C2B500]/40 border border-[#352900] text-[#352900]">
+              ${weeksState.filter(Boolean).length}/4 semanas
+            </span>
+          </div>
+
+          <div class="space-y-2 mb-4">
+            ${month.weeks.map((task, idx) => `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FBFDF7]/95 border-2 border-[#352900] shadow-[2px_2px_0px_rgba(53,41,0,0.16)] cursor-pointer hover:bg-[#F5D6FF]/35 transition">
+                <input type="checkbox" class="week-checkbox mt-0.5" ${weeksState[idx] ? 'checked' : ''}
+                  onchange="toggleWeek('${month.id}', ${idx}, this.checked)">
+                <div class="text-xs text-[#352900] leading-snug flex-1">
+                  <span class="font-extrabold uppercase text-[10px] tracking-wider text-[#D9383A] block">Semana ${idx + 1}</span>
+                  <span data-editable data-field="${month.id}_week_${idx + 1}">${task}</span>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-[#352900] mb-1" data-editable data-field="${month.id}_reflection_label">
+              ✎ Espaço de registro &amp; reflexão — ${month.name}:
+            </label>
+            <textarea rows="5" class="lined-textarea" data-storage="reflection_${month.id}"
+              oninput="saveField(this)"
+              placeholder="Anote aqui o que você criou, como se sentiu longe das telas ou cole ideias deste mês...">${reflectionVal}</textarea>
+          </div>
+        `;
+      }
+
+      // Reaplica textos editados pelo usuário sobre os elementos recém-renderizados
+      applySavedCustomTexts();
+
+      const headerCtx = document.getElementById('rightHeaderContext');
+      if (headerCtx) {
+        headerCtx.textContent = `${month.name} • ${month.subtitle}`;
+      }
+    }
+
+    function renderAchievementsGrid() {
+      const grid = document.getElementById('achievementsGrid');
+      if (!grid) return;
+
+      const sem1 = MONTHS_DATA.filter(m => m.semester === 'semestre1');
+      const sem2 = MONTHS_DATA.filter(m => m.semester === 'semestre2');
+
+      const renderColumn = (title, list) => `
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#352900] text-[#FBFDF7]">
+            ${title}
+          </div>
+          ${list.map(m => {
+            const done = isMonthCompleted(m.id);
+            return `
+              <button type="button" onclick="toggleManualAchievement('${m.id}')"
+                class="achievement-stamp w-full text-left p-2 rounded-xl border-2 border-[#352900] bg-[#FBFDF7] flex items-center gap-2 cursor-pointer ${done ? 'completed' : ''}">
+                <span class="w-4 h-4 rounded border-2 border-[#352900] flex items-center justify-center text-[11px] font-black ${done ? 'bg-[#C2B500]' : 'bg-white'}">
+                  ${done ? '✓' : ''}
+                </span>
+                <span class="text-xs font-bold text-[#352900] truncate pr-14">${m.name}: ${m.shortTitle}</span>
+                ${done ? '<span class="stamp-badge">CONCLUÍDO</span>' : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      grid.innerHTML = renderColumn('1º Semestre', sem1) + renderColumn('2º Semestre', sem2);
+    }
+
+    // =========================================================================
+    // 6. NAVEGAÇÃO ENTRE ABAS E MESES
+    // =========================================================================
+    function switchTab(tabName) {
+      // Salva qualquer texto que esteja sendo editado no momento antes de trocar
+      if (isEditMode && document.activeElement && document.activeElement.hasAttribute('data-editable')) {
+        captureEditableElement(document.activeElement);
+      }
+
+      plannerState.activeTab = tabName;
+      saveState(true);
+
+      document.querySelectorAll('.binder-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+
+      const leftPanel = document.getElementById(`left-${tabName}`);
+      const rightPanel = document.getElementById(`right-${tabName}`);
+      if (leftPanel) leftPanel.classList.remove('hidden');
+      if (rightPanel) rightPanel.classList.remove('hidden');
+
+      const headerCtx = document.getElementById('rightHeaderContext');
+      if (tabName === 'inicio') {
+        if (headerCtx) headerCtx.textContent = 'Manifesto Offline & Compromisso';
+      } else if (tabName === 'semestre1' || tabName === 'semestre2') {
+        renderSemesterView(tabName);
+      } else if (tabName === 'conquistas') {
+        if (headerCtx) headerCtx.textContent = 'Retrospectiva & Galeria de Conquistas';
+        renderAchievementsGrid();
+      }
+
+      applySavedCustomTexts();
+    }
+
+    function selectMonth(semester, monthId) {
+      if (isEditMode && document.activeElement && document.activeElement.hasAttribute('data-editable')) {
+        captureEditableElement(document.activeElement);
+      }
+      if (semester === 'semestre1') {
+        plannerState.selectedMonthSem1 = monthId;
+      } else {
+        plannerState.selectedMonthSem2 = monthId;
+      }
+      saveState(true);
+      renderSemesterView(semester);
+    }
+
+    function jumpToMonth(monthId) {
+      const month = MONTHS_DATA.find(m => m.id === monthId);
+      if (!month) return;
+      if (month.semester === 'semestre1') {
+        plannerState.selectedMonthSem1 = monthId;
+      } else {
+        plannerState.selectedMonthSem2 = monthId;
+      }
+      switchTab(month.semester);
+    }
+
+    // =========================================================================
+    // 7. BACKUP JSON, DOWNLOAD HTML INDEPENDENTE E RESET
+    // =========================================================================
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(plannerState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `planner-analogico-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado com todas as suas anotações!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          plannerState = {
+            ...plannerState,
+            ...imported,
+            weeksCompleted: imported.weeksCompleted || {},
+            monthCompletedManual: imported.monthCompletedManual || {},
+            fields: imported.fields || {},
+            customTexts: imported.customTexts || {}
+          };
+          saveState();
+          restoreStaticFields();
+          updateProgressUI();
+          switchTab(plannerState.activeTab || 'inicio');
+          showToast('Backup JSON restaurado com sucesso!');
+        } catch (err) {
+          showToast('Arquivo JSON inválido. Verifique o arquivo escolhido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadStandalonePlanner() {
+      if (isEditMode && document.activeElement && document.activeElement.hasAttribute('data-editable')) {
+        captureEditableElement(document.activeElement);
+      }
+
+      // Clona o documento atual e embute o estado atual como fallback inicial
+      const docClone = document.documentElement.cloneNode(true);
+      docClone.querySelectorAll('[data-editable]').forEach(el => {
+        el.removeAttribute('contenteditable');
+      });
+      docClone.querySelector('body').classList.remove('edit-mode-active');
+
+      // Sincroniza valores dos inputs/textareas estáticos no HTML exportado
+      docClone.querySelectorAll('[data-storage]').forEach(el => {
+        const key = el.getAttribute('data-storage');
+        if (key && Object.prototype.hasOwnProperty.call(plannerState.fields, key)) {
+          if (el.tagName === 'TEXTAREA') {
+            el.textContent = plannerState.fields[key];
+          } else {
+            el.setAttribute('value', plannerState.fields[key]);
+          }
+        }
+      });
+
+      const serializedState = JSON.stringify(plannerState).replace(/<\/script>/gi, '<\\/script>');
+      const bootstrapScript = docClone.createElement('script');
+      bootstrapScript.textContent = `if (!localStorage.getItem('${STORAGE_KEY}')) { localStorage.setItem('${STORAGE_KEY}', ${JSON.stringify(serializedState)}); }`;
+      docClone.querySelector('head').appendChild(bootstrapScript);
+
+      const htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'planner-analogico-personalizado.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Site HTML baixado com todas as suas alterações!');
+    }
+
+    function requestResetProgress() {
+      const modal = document.getElementById('resetModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      plannerState = {
+        schemaVersion: 3,
+        updatedAt: null,
+        activeTab: 'inicio',
+        selectedMonthSem1: 'jan',
+        selectedMonthSem2: 'jul',
+        weeksCompleted: {},
+        monthCompletedManual: {},
+        fields: {},
+        customTexts: {}
+      };
+      document.querySelectorAll('[data-storage]').forEach(el => {
+        el.value = '';
+      });
+      saveState();
+      updateProgressUI();
+      closeResetModal();
+      showToast('Progresso resetado! Recarregando textos originais...');
+      setTimeout(() => location.reload(), 650);
+    }
+
+    // =========================================================================
+    // 8. INTEGRAÇÃO SUPABASE (LOGIN OBRIGATÓRIO + SINCRONIZAÇÃO INDIVIDUAL)
+    // =========================================================================
+    function getSupabaseConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SUPABASE_CONFIG_KEY) || 'null');
+        if (saved && saved.url && saved.key) return saved;
+      } catch (_e) {}
+      return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+    }
+
+    function initSupabase() {
+      const { url, key } = getSupabaseConfig();
+      const urlInput = document.getElementById('sbUrlInput');
+      const keyInput = document.getElementById('sbKeyInput');
+      if (urlInput && url && !url.includes('COLE_AQUI')) urlInput.value = url;
+      if (keyInput && key && !key.includes('COLE_AQUI')) keyInput.value = key;
+
+      if (!url || !key || url.includes('COLE_AQUI') || key.includes('COLE_AQUI') || typeof window.supabase === 'undefined') {
+        showGateMessage('Aviso: cole a Project URL e a Anon Key do Supabase no código antes de publicar.');
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(url, key);
+        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+          currentCloudUser = session ? session.user : null;
+          updateCloudModalUI();
+          updateAuthGateVisibility();
+          if (currentCloudUser) {
+            await syncWithSupabase(false);
+          } else {
+            updateSyncStatus('local', 'Aguardando login');
+          }
+        });
+      } catch (err) {
+        console.warn('Erro ao inicializar Supabase:', err);
+      }
+    }
+
+    function updateAuthGateVisibility() {
+      const gate = document.getElementById('authGateOverlay');
+      if (!gate) return;
+      if (currentCloudUser) {
+        gate.classList.add('hidden');
+        gate.classList.remove('flex');
+      } else {
+        gate.classList.remove('hidden');
+        gate.classList.add('flex');
+      }
+    }
+
+    function showGateMessage(msg) {
+      const box = document.getElementById('gateFeedbackMsg');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    async function gateSignIn() {
+      if (!supabaseClient) {
+        showGateMessage('Configure a URL e a Anon Key do Supabase no arquivo index.html primeiro.');
+        return;
+      }
+      const email = document.getElementById('gateEmailInput').value.trim();
+      const password = document.getElementById('gatePasswordInput').value;
+      if (!email || !password) {
+        showGateMessage('Preencha seu e-mail e sua senha.');
+        return;
+      }
+      showGateMessage('Entrando...');
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showGateMessage('Erro ao entrar: ' + error.message);
+      } else {
+        document.getElementById('gateFeedbackMsg').classList.add('hidden');
+        showToast('Bem-vinda(o) de volta! Seu planner foi carregado.');
+      }
+    }
+
+    async function gateSignUp() {
+      if (!supabaseClient) {
+        showGateMessage('Configure a URL e a Anon Key do Supabase no arquivo index.html primeiro.');
+        return;
+      }
+      const email = document.getElementById('gateEmailInput').value.trim();
+      const password = document.getElementById('gatePasswordInput').value;
+      if (!email || password.length < 6) {
+        showGateMessage('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');
+        return;
+      }
+      showGateMessage('Criando sua conta...');
+      const { error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) {
+        showGateMessage('Erro ao criar conta: ' + error.message);
+      } else {
+        showGateMessage('Conta criada! Se a confirmação por e-mail estiver ativa no Supabase, verifique sua caixa de entrada.');
+      }
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const key = document.getElementById('sbKeyInput').value.trim();
+      if (!url || !key) {
+        showToast('Preencha a Project URL e a Anon Key do Supabase.');
+        return;
+      }
+      localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, key }));
+      initSupabase();
+      showToast('Configuração do Supabase salva!');
+    }
+
+    function openCloudModal() {
+      const modal = document.getElementById('cloudModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        updateCloudModalUI();
+      }
+    }
+
+    function closeCloudModal() {
+      const modal = document.getElementById('cloudModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function updateCloudModalUI() {
+      const loggedBox = document.getElementById('cloudLoggedInBox');
+      const authForm = document.getElementById('cloudAuthFormBox');
+      const emailSpan = document.getElementById('cloudUserEmail');
+      const btnLabel = document.getElementById('cloudBtnLabel');
+
+      if (currentCloudUser) {
+        loggedBox.classList.remove('hidden');
+        authForm.classList.add('hidden');
+        emailSpan.textContent = currentCloudUser.email || currentCloudUser.id;
+        if (btnLabel) btnLabel.textContent = 'Nuvem Ativa';
+      } else {
+        loggedBox.classList.add('hidden');
+        authForm.classList.remove('hidden');
+        if (btnLabel) btnLabel.textContent = 'Conta / Nuvem';
+      }
+    }
+
+    async function signInWithEmail() {
+      if (!supabaseClient) {
+        document.getElementById('supabaseConfigDetails').open = true;
+        showToast('Configure primeiro a URL e a Anon Key do Supabase abaixo.');
+        return;
+      }
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast('Erro ao entrar: ' + error.message);
+      } else {
+        showToast('Login realizado! Sincronizando seu planner...');
+      }
+    }
+
+    async function signUpWithEmail() {
+      if (!supabaseClient) {
+        document.getElementById('supabaseConfigDetails').open = true;
+        showToast('Configure primeiro a URL e a Anon Key do Supabase abaixo.');
+        return;
+      }
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const { error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) {
+        showToast('Erro ao criar conta: ' + error.message);
+      } else {
+        showToast('Conta criada! Verifique seu e-mail se a confirmação estiver ativa.');
+      }
+    }
+
+    async function signOutSupabase() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      currentCloudUser = null;
+      updateCloudModalUI();
+      showToast('Você saiu da conta na nuvem.');
+    }
+
+    async function syncWithSupabase(manualTrigger = false) {
+      if (!supabaseClient || !currentCloudUser) return;
+      updateSyncStatus('saving', 'Sincronizando...');
+
+      try {
+        const { data: remoteRow, error } = await supabaseClient
+          .from('planners')
+          .select('data, updated_at')
+          .eq('user_id', currentCloudUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        const localTime = plannerState.updatedAt ? new Date(plannerState.updatedAt).getTime() : 0;
+        const remoteTime = remoteRow && remoteRow.updated_at ? new Date(remoteRow.updated_at).getTime() : 0;
+
+        if (remoteRow && remoteTime > localTime + 1500) {
+          plannerState = {
+            ...plannerState,
+            ...(remoteRow.data || {}),
+            updatedAt: remoteRow.updated_at
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerState));
+          restoreStaticFields();
+          updateProgressUI();
+          switchTab(plannerState.activeTab || 'inicio');
+        } else {
+          const nowIso = new Date().toISOString();
+          plannerState.updatedAt = nowIso;
+          const { error: upsertError } = await supabaseClient
+            .from('planners')
+            .upsert({
+              user_id: currentCloudUser.id,
+              data: plannerState,
+              schema_version: plannerState.schemaVersion || 3,
+              updated_at: nowIso
+            });
+          if (upsertError) throw upsertError;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerState));
+        }
+
+        updateSyncStatus('synced', 'Sincronizado na nuvem');
+        if (manualTrigger) showToast('Planner sincronizado na nuvem!');
+      } catch (err) {
+        console.error('Erro na sincronização Supabase:', err);
+        updateSyncStatus('error', 'Falha na nuvem (salvo local)');
+        if (manualTrigger) showToast('Erro ao sincronizar: ' + err.message);
+      }
+    }
+
+    // Salva também ao ocultar a aba ou sair da página
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (isEditMode && document.activeElement && document.activeElement.hasAttribute('data-editable')) {
+          captureEditableElement(document.activeElement);
+        }
+        saveState();
+      }
+    });
+
+    // =========================================================================
+    // 9. INICIALIZAÇÃO DO PLANNER
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      restoreStaticFields();
+      updateProgressUI();
+      switchTab(plannerState.activeTab || 'inicio');
+      initSupabase();
+    });
+  </script>
+
+</body></html>
