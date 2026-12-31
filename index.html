@@ -573,27 +573,6 @@
       <span id="globalProgressBadge">0/12 meses</span>
     </div>
 
-    <!-- Botão Conta / Nuvem (Supabase) -->
-    <button id="cloudAccountBtn" onclick="openCloudModal()" title="Sincronizar planner por e-mail na nuvem (Supabase)" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-[#F5D6FF] text-[#352900] border border-[#352900] hover:brightness-95 transition cursor-pointer">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"></path></svg>
-      <span id="cloudBtnLabel">Conta / Nuvem</span>
-    </button>
-
-    <!-- Botão Modo de Edição -->
-    <button id="toggleEditBtn" onclick="toggleEditMode()" title="Ativar ou concluir edição dos textos do planner" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full text-[#352900] border border-[#352900] hover:brightness-105 transition cursor-pointer bg-[#AEB7FF]">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"></path></svg>
-      <span id="editBtnLabel">Editar Textos</span>
-    </button>
-
-    <!-- Botões Backup JSON (Exportar / Importar) -->
-    <button onclick="exportBackupJson()" title="Exportar backup das suas anotações em JSON" class="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-full bg-[#FBFDF7] text-[#352900] border border-[#352900] hover:bg-[#F5D6FF] transition cursor-pointer">
-      <span>Exportar JSON</span>
-    </button>
-
-    <label title="Restaurar backup de um arquivo JSON" class="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-full bg-[#FBFDF7] text-[#352900] border border-[#352900] hover:bg-[#F5D6FF] transition cursor-pointer">
-      <span>Importar JSON</span>
-      <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)">
-    </label>
 
     <!-- Botão Exportar / Baixar Site -->
     <button onclick="downloadStandalonePlanner()" title="Baixar arquivo HTML independente com todas as suas alterações salvas" class="flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#FFBC54] text-[#352900] border border-[#352900] hover:brightness-105 transition cursor-pointer">
@@ -601,11 +580,6 @@
       <span>Baixar Site</span>
     </button>
 
-    <!-- Botão Resetar Progresso -->
-    <button onclick="requestResetProgress()" title="Limpar respostas, textos editados e checkboxes" class="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-[#FBFDF7] text-[#352900] border border-[#352900] hover:bg-[#D9383A] hover:text-white transition cursor-pointer">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
-      <span>Resetar</span>
-    </button>
   </div>
 
   <!-- Modal Conta & Sincronização na Nuvem (Supabase) -->
